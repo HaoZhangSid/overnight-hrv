@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from overnight_hrv.artifacts import ArtifactDetectionParams, BeatStatus, detect_artifacts
@@ -82,7 +84,9 @@ def test_custom_parameters_change_the_result() -> None:
     [
         {"min_plausible_millis": 0},
         {"min_plausible_millis": 2000, "max_plausible_millis": 300},
+        {"max_plausible_millis": math.inf},
         {"relative_threshold": 0},
+        {"relative_threshold": math.inf},
         {"window_radius": 0},
     ],
 )

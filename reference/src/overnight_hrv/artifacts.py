@@ -1,5 +1,6 @@
 """RR interval artifact detection, as specified in docs/spec/artifact-detection.md."""
 
+import math
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -31,10 +32,13 @@ class ArtifactDetectionParams:
     window_radius: int = 5
 
     def __post_init__(self) -> None:
-        if not 0 < self.min_plausible_millis < self.max_plausible_millis:
+        if not (
+            0 < self.min_plausible_millis < self.max_plausible_millis
+            and math.isfinite(self.max_plausible_millis)
+        ):
             raise ValueError("Plausible range must satisfy 0 < min < max")
-        if not self.relative_threshold > 0:
-            raise ValueError("Relative threshold must be greater than zero")
+        if not (self.relative_threshold > 0 and math.isfinite(self.relative_threshold)):
+            raise ValueError("Relative threshold must be a finite number greater than zero")
         if self.window_radius < 1:
             raise ValueError("Window radius must be at least 1")
 
