@@ -5,15 +5,27 @@ prototype: the Java library must reproduce its results, checked through golden t
 """
 
 from overnight_hrv.artifacts import ArtifactDetectionParams, BeatStatus, detect_artifacts
+from overnight_hrv.baseline import (
+    BaselineAssessment,
+    BaselineParams,
+    BaselineStatus,
+    NightlyRmssd,
+    assess_baseline,
+)
 from overnight_hrv.rmssd import RmssdParams, RmssdResult, RmssdStatus, calculate_rmssd
 from overnight_hrv.rr import validate_rr_intervals
 
 __all__ = [
     "ArtifactDetectionParams",
+    "BaselineAssessment",
+    "BaselineParams",
+    "BaselineStatus",
     "BeatStatus",
+    "NightlyRmssd",
     "RmssdParams",
     "RmssdResult",
     "RmssdStatus",
+    "assess_baseline",
     "calculate_rmssd",
     "detect_artifacts",
     "validate_rr_intervals",

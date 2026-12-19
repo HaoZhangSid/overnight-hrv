@@ -40,6 +40,22 @@ def clean_night(
     return mean_millis + respiration + noise
 
 
+def nightly_rmssd_series(
+    night_count: int,
+    *,
+    typical_millis: float = 45.0,
+    log_sd: float = 0.08,
+    seed: int = 0,
+) -> np.ndarray:
+    """Generate one overnight RMSSD per night with a stable personal baseline.
+
+    Night-to-night variation is log-normal: ln(RMSSD) is drawn from a normal distribution around
+    ln(typical_millis), so the true baseline centre is known.
+    """
+    rng = np.random.default_rng(seed)
+    return np.exp(rng.normal(np.log(typical_millis), log_sd, night_count))
+
+
 def with_missed_beat(rr_millis: np.ndarray, index: int) -> SyntheticRecording:
     """Merge intervals ``index`` and ``index + 1``, as if the beat between them went undetected."""
     merged = rr_millis[index] + rr_millis[index + 1]
