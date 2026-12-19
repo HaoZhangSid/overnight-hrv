@@ -1,0 +1,62 @@
+package io.github.overnighthrv;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.DynamicTest;
+
+/** Reads the golden test vectors that the Python reference implementation generates. */
+final class GoldenVectors {
+
+  private GoldenVectors() {}
+
+  /**
+   * Loads a golden file and checks that it follows the spec version this implementation supports.
+   *
+   * @param fileName the file name inside the {@code golden/} directory
+   * @param supportedSpecVersion the spec version this implementation follows
+   */
+  static JsonNode load(String fileName, int supportedSpecVersion) throws IOException {
+    String goldenDir = System.getProperty("overnighthrv.goldenDir");
+    if (goldenDir == null) {
+      fail("System property overnighthrv.goldenDir is not set; run the tests through Gradle");
+    }
+    JsonNode vectors = new ObjectMapper().readTree(Path.of(goldenDir, fileName).toFile());
+    assertEquals(supportedSpecVersion, vectors.get("spec_version").asInt(), "spec version");
+    return vectors;
+  }
+
+  /** Turns each case of a loaded golden file into a dynamic test named after the case. */
+  static Stream<DynamicTest> dynamicTests(JsonNode vectors, Consumer<JsonNode> check) {
+    return StreamSupport.stream(vectors.get("cases").spliterator(), false)
+        .map(
+            testCase ->
+                DynamicTest.dynamicTest(
+                    testCase.get("name").asText(), () -> check.accept(testCase)));
+  }
+
+  static List<RrInterval> intervals(JsonNode rrMillis) {
+    List<RrInterval> intervals = new ArrayList<>();
+    rrMillis.forEach(value -> intervals.add(RrInterval.ofMillis(value.asDouble())));
+    return intervals;
+  }
+
+  static ArtifactDetector detector(JsonNode params) {
+    return ArtifactDetector.builder()
+        .plausibleRangeMillis(
+            params.get("min_plausible_millis").asDouble(),
+            params.get("max_plausible_millis").asDouble())
+        .relativeThreshold(params.get("relative_threshold").asDouble())
+        .windowRadius(params.get("window_radius").asInt())
+        .build();
+  }
+}
