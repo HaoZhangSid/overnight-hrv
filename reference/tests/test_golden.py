@@ -1,11 +1,13 @@
-from overnight_hrv.golden import ARTIFACT_DETECTION_FILE, build_artifact_detection_vectors, render
+import pytest
+
+from overnight_hrv.golden import GOLDEN_DIR, GOLDEN_FILES, render
 
 
-def test_committed_golden_file_matches_the_reference_implementation() -> None:
-    expected = render(build_artifact_detection_vectors())
-    actual = ARTIFACT_DETECTION_FILE.read_text(encoding="utf-8")
+@pytest.mark.parametrize("file_name", sorted(GOLDEN_FILES))
+def test_committed_golden_file_matches_the_reference_implementation(file_name: str) -> None:
+    expected = render(GOLDEN_FILES[file_name]())
+    actual = (GOLDEN_DIR / file_name).read_text(encoding="utf-8")
 
     assert actual == expected, (
-        "golden/artifact-detection.json is stale; run `python -m overnight_hrv.golden` "
-        "and review the diff"
+        f"golden/{file_name} is stale; run `python -m overnight_hrv.golden` and review the diff"
     )
