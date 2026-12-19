@@ -21,6 +21,13 @@ RR intervals ──► artifact detection ──► overnight RMSSD ──► pe
 Each step refuses to guess: when the data is too poor, the result says why instead of showing a
 misleading number.
 
+![Overnight RMSSD over 60 synthetic nights with the personal normal range](docs/images/baseline-example.png)
+
+*Synthetic data, drawn by [`plot_baseline.py`](reference/scripts/plot_baseline.py). Five nights
+about 30 % lower, as during an illness, are all flagged. With a range of ±1 standard deviation,
+roughly one ordinary night in six also falls below it; this is by design, and detecting
+**sustained** deviations is planned next.*
+
 ## Usage
 
 ```java
@@ -53,6 +60,32 @@ This exact code runs in [`PipelineExampleTest`](java/src/test/java/io/github/ove
 | Artifact detection |  ✅  |   ✅   |  ✅  |
 | Overnight RMSSD    |  ✅  |   ✅   |  ✅  |
 | Personal baseline  |  ✅  |   ✅   |  ✅  |
+
+## How I used AI tools
+
+I built this project with [Claude Code](https://claude.com/claude-code), an AI coding assistant,
+and want to be transparent about the split of work.
+
+- **AI wrote most of the code**, the specs and the tests, in small steps that each ended in a
+  commit.
+- **I set the direction and the constraints:** which problem to solve, the Java version, the clean
+  code and API design standards, and the rule that nothing is committed until it has been explained
+  to me and I understand it.
+- **Correctness does not rest on trusting the AI.** Each algorithm is pinned down three ways: a
+  written spec with a hand-checkable worked example, a second implementation in another language
+  that must reproduce the golden vectors, and a deliberate-bug check showing that the tests fail
+  when the code is wrong.
+
+These checks caught real AI mistakes, for example:
+
+- A worked example in the RMSSD spec said the uncorrected value would be about 418 ms; computing it
+  gave about 450 ms.
+- A golden case named "too many artifacts" did not actually trigger that rule, because many random
+  spikes landed within normal values.
+- A golden case claimed to test inclusive range bounds, but also triggered a different rule, so it
+  proved nothing; it was split into precise cases.
+- A Java test expected old nights to have left the baseline window, but used the 28-day default
+  window, in which they had not; the test, not the code, was wrong.
 
 ## Repository layout
 
