@@ -29,7 +29,12 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    // Only for reading the golden test vectors; the library itself has no dependencies.
+    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
 }
+
+// Golden test vectors are produced by the Python reference and shared by all implementations.
+val goldenDir = layout.projectDirectory.dir("../golden")
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
@@ -52,6 +57,8 @@ tasks.test {
         javaToolchains.launcherFor {
             languageVersion = testJavaVersion.map { JavaLanguageVersion.of(it) }
         }
+    inputs.dir(goldenDir).withPropertyName("goldenDir")
+    systemProperty("overnighthrv.goldenDir", goldenDir.asFile.absolutePath)
     finalizedBy(tasks.jacocoTestReport)
 }
 
