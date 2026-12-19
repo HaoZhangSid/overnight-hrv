@@ -1,0 +1,3432 @@
+{
+  "description": "Personal RMSSD baseline, see docs/spec/personal-baseline.md",
+  "spec_version": 1,
+  "generated_by": "python -m overnight_hrv.golden",
+  "relative_tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "empty",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [],
+      "expected": []
+    },
+    {
+      "name": "spec worked example",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 48.0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 50.0,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 40.0,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.0,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 60.0,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 48.0,
+          "baseline_night_count": 4,
+          "typical_millis": 48.20570513667911,
+          "lower_millis": 40.58659920191317,
+          "upper_millis": 57.25510521746084,
+          "relative_deviation": -0.004267236338434732
+        }
+      ]
+    },
+    {
+      "name": "spec low night",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 35.0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 50.0,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 40.0,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.0,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 60.0,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 35.0,
+          "baseline_night_count": 4,
+          "typical_millis": 48.20570513667911,
+          "lower_millis": 40.58659920191317,
+          "upper_millis": 57.25510521746084,
+          "relative_deviation": -0.27394485983010863
+        }
+      ]
+    },
+    {
+      "name": "spec missing night",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": null
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 50.0,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 40.0,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.0,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 60.0,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 4,
+          "typical_millis": 48.20570513667911,
+          "lower_millis": 40.58659920191317,
+          "upper_millis": 57.25510521746084,
+          "relative_deviation": null
+        }
+      ]
+    },
+    {
+      "name": "cold start",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 45.888
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 47.509
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 42.941
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 41.845
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 38.372
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 48.637
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 45.06
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 45.747
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 42.266
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 49.639
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 48.527
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 44.564
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.888,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 47.509,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 42.941,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 41.845,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 38.372,
+          "baseline_night_count": 4,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 48.637,
+          "baseline_night_count": 5,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.06,
+          "baseline_night_count": 6,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.747,
+          "baseline_night_count": 7,
+          "typical_millis": 44.19719783551342,
+          "lower_millis": 40.73337237464927,
+          "upper_millis": 47.95557506373377,
+          "relative_deviation": 0.03506562045526973
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.266,
+          "baseline_night_count": 8,
+          "typical_millis": 44.3880146619475,
+          "lower_millis": 41.11749488870803,
+          "upper_millis": 47.91867430061656,
+          "relative_deviation": -0.0478060277781841
+        },
+        {
+          "date": "2026-03-10",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 49.639,
+          "baseline_night_count": 9,
+          "typical_millis": 44.14706942273371,
+          "lower_millis": 41.021459604480384,
+          "upper_millis": 47.51083353462155,
+          "relative_deviation": 0.12440079600024823
+        },
+        {
+          "date": "2026-03-11",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 48.527,
+          "baseline_night_count": 10,
+          "typical_millis": 44.66774147668607,
+          "lower_millis": 41.293965211764906,
+          "upper_millis": 48.31716010792816,
+          "relative_deviation": 0.08639923120644544
+        },
+        {
+          "date": "2026-03-12",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.564,
+          "baseline_night_count": 11,
+          "typical_millis": 45.00551772951695,
+          "lower_millis": 41.604238789858385,
+          "upper_millis": 48.68486204813361,
+          "relative_deviation": -0.009810302198287602
+        }
+      ]
+    },
+    {
+      "name": "gap longer than the window",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 41.071
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 41.31
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 42.355
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 47.854
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 41.414
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 41.454
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 43.609
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 50.284
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 41.815
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 42.56
+        },
+        {
+          "date": "2026-04-20",
+          "rmssd_millis": 40.777
+        },
+        {
+          "date": "2026-04-21",
+          "rmssd_millis": 45.972
+        },
+        {
+          "date": "2026-04-22",
+          "rmssd_millis": 44.975
+        },
+        {
+          "date": "2026-04-23",
+          "rmssd_millis": 46.842
+        },
+        {
+          "date": "2026-04-24",
+          "rmssd_millis": 40.469
+        },
+        {
+          "date": "2026-04-25",
+          "rmssd_millis": 49.17
+        },
+        {
+          "date": "2026-04-26",
+          "rmssd_millis": 45.339
+        },
+        {
+          "date": "2026-04-27",
+          "rmssd_millis": 40.976
+        },
+        {
+          "date": "2026-04-28",
+          "rmssd_millis": 40.367
+        },
+        {
+          "date": "2026-04-29",
+          "rmssd_millis": 40.534
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 41.071,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 41.31,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 42.355,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 47.854,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 41.414,
+          "baseline_night_count": 4,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 41.454,
+          "baseline_night_count": 5,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 43.609,
+          "baseline_night_count": 6,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 50.284,
+          "baseline_night_count": 7,
+          "typical_millis": 42.6678196304925,
+          "lower_millis": 40.39908288997039,
+          "upper_millis": 45.063964372127266,
+          "relative_deviation": 0.1784994038941845
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 41.815,
+          "baseline_night_count": 8,
+          "typical_millis": 43.552854202640894,
+          "lower_millis": 40.32468584539705,
+          "upper_millis": 47.03945162694962,
+          "relative_deviation": -0.03990218860410577
+        },
+        {
+          "date": "2026-03-10",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.56,
+          "baseline_night_count": 9,
+          "typical_millis": 43.356246294752424,
+          "lower_millis": 40.291704693315,
+          "upper_millis": 46.653873472946266,
+          "relative_deviation": -0.018365203697276566
+        },
+        {
+          "date": "2026-04-20",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 40.777,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-21",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.972,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-22",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 44.975,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-23",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 46.842,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-24",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 40.469,
+          "baseline_night_count": 4,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-25",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 49.17,
+          "baseline_night_count": 5,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-26",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.339,
+          "baseline_night_count": 6,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-27",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 40.976,
+          "baseline_night_count": 7,
+          "typical_millis": 44.69496027573073,
+          "lower_millis": 41.613128101816464,
+          "upper_millis": 48.00503026740613,
+          "relative_deviation": -0.08320759774229214
+        },
+        {
+          "date": "2026-04-28",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 40.367,
+          "baseline_night_count": 8,
+          "typical_millis": 44.21223108647479,
+          "lower_millis": 41.1026594282569,
+          "upper_millis": 47.55705360271731,
+          "relative_deviation": -0.08697211138143868
+        },
+        {
+          "date": "2026-04-29",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 40.534,
+          "baseline_night_count": 9,
+          "typical_millis": 43.76750292661131,
+          "lower_millis": 40.61895053131739,
+          "upper_millis": 47.16011337993574,
+          "relative_deviation": -0.0738790817477798
+        }
+      ]
+    },
+    {
+      "name": "sustained drop",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 45.691
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 42.72
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 46.721
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 47.167
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 40.817
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 42.163
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 45.289
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 44.294
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 44.962
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 43.121
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 47.023
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 46.785
+        },
+        {
+          "date": "2026-03-13",
+          "rmssd_millis": 45.149
+        },
+        {
+          "date": "2026-03-14",
+          "rmssd_millis": 47.609
+        },
+        {
+          "date": "2026-03-15",
+          "rmssd_millis": 46.064
+        },
+        {
+          "date": "2026-03-16",
+          "rmssd_millis": 43.108
+        },
+        {
+          "date": "2026-03-17",
+          "rmssd_millis": 45.837
+        },
+        {
+          "date": "2026-03-18",
+          "rmssd_millis": 42.893
+        },
+        {
+          "date": "2026-03-19",
+          "rmssd_millis": 47.021
+        },
+        {
+          "date": "2026-03-20",
+          "rmssd_millis": 44.888
+        },
+        {
+          "date": "2026-03-21",
+          "rmssd_millis": 44.586
+        },
+        {
+          "date": "2026-03-22",
+          "rmssd_millis": 43.494
+        },
+        {
+          "date": "2026-03-23",
+          "rmssd_millis": 47.837
+        },
+        {
+          "date": "2026-03-24",
+          "rmssd_millis": 44.654
+        },
+        {
+          "date": "2026-03-25",
+          "rmssd_millis": 44.047
+        },
+        {
+          "date": "2026-03-26",
+          "rmssd_millis": 44.215
+        },
+        {
+          "date": "2026-03-27",
+          "rmssd_millis": 46.214
+        },
+        {
+          "date": "2026-03-28",
+          "rmssd_millis": 45.83
+        },
+        {
+          "date": "2026-03-29",
+          "rmssd_millis": 45.938
+        },
+        {
+          "date": "2026-03-30",
+          "rmssd_millis": 45.98
+        },
+        {
+          "date": "2026-03-31",
+          "rmssd_millis": 50.086
+        },
+        {
+          "date": "2026-04-01",
+          "rmssd_millis": 44.095
+        },
+        {
+          "date": "2026-04-02",
+          "rmssd_millis": 43.862
+        },
+        {
+          "date": "2026-04-03",
+          "rmssd_millis": 43.206
+        },
+        {
+          "date": "2026-04-04",
+          "rmssd_millis": 46.408
+        },
+        {
+          "date": "2026-04-05",
+          "rmssd_millis": 33.329
+        },
+        {
+          "date": "2026-04-06",
+          "rmssd_millis": 31.321
+        },
+        {
+          "date": "2026-04-07",
+          "rmssd_millis": 30.204
+        },
+        {
+          "date": "2026-04-08",
+          "rmssd_millis": 30.228
+        },
+        {
+          "date": "2026-04-09",
+          "rmssd_millis": 32.542
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.691,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 42.72,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 46.721,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 47.167,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 40.817,
+          "baseline_night_count": 4,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 42.163,
+          "baseline_night_count": 5,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.289,
+          "baseline_night_count": 6,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.294,
+          "baseline_night_count": 7,
+          "typical_millis": 44.308037591225265,
+          "lower_millis": 41.903754396329866,
+          "upper_millis": 46.85026970655827,
+          "relative_deviation": -0.0003168181663736336
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.962,
+          "baseline_night_count": 8,
+          "typical_millis": 44.30628264905871,
+          "lower_millis": 42.07586266504289,
+          "upper_millis": 46.65493605694275,
+          "relative_deviation": 0.01479964717724358
+        },
+        {
+          "date": "2026-03-10",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.121,
+          "baseline_night_count": 9,
+          "typical_millis": 44.378665321994696,
+          "lower_millis": 42.27496457673714,
+          "upper_millis": 46.587051118319856,
+          "relative_deviation": -0.02833941293343445
+        },
+        {
+          "date": "2026-03-11",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.023,
+          "baseline_night_count": 10,
+          "typical_millis": 44.251265530913514,
+          "lower_millis": 42.23307867912071,
+          "upper_millis": 46.36589522552381,
+          "relative_deviation": 0.06263627572753094
+        },
+        {
+          "date": "2026-03-12",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 46.785,
+          "baseline_night_count": 11,
+          "typical_millis": 44.49634091122269,
+          "lower_millis": 42.41420488000316,
+          "upper_millis": 46.68069011524053,
+          "relative_deviation": 0.05143477063301782
+        },
+        {
+          "date": "2026-03-13",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.149,
+          "baseline_night_count": 12,
+          "typical_millis": 44.68270880028138,
+          "lower_millis": 42.59147692372373,
+          "upper_millis": 46.87661968863669,
+          "relative_deviation": 0.010435607245809608
+        },
+        {
+          "date": "2026-03-14",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.609,
+          "baseline_night_count": 13,
+          "typical_millis": 44.71840574250479,
+          "lower_millis": 42.70872044911663,
+          "upper_millis": 46.8226580221194,
+          "relative_deviation": 0.06463992196277468
+        },
+        {
+          "date": "2026-03-15",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.064,
+          "baseline_night_count": 14,
+          "typical_millis": 44.91892617011744,
+          "lower_millis": 42.84614803411246,
+          "upper_millis": 47.09197957935536,
+          "relative_deviation": 0.025492012554928944
+        },
+        {
+          "date": "2026-03-16",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.108,
+          "baseline_night_count": 15,
+          "typical_millis": 44.99437093043588,
+          "lower_millis": 42.97208918217352,
+          "upper_millis": 47.11182197456415,
+          "relative_deviation": -0.041924598375924105
+        },
+        {
+          "date": "2026-03-17",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.837,
+          "baseline_night_count": 16,
+          "typical_millis": 44.87409106177796,
+          "lower_millis": 42.869529440456205,
+          "upper_millis": 46.972385162698245,
+          "relative_deviation": 0.0214580154257924
+        },
+        {
+          "date": "2026-03-18",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.893,
+          "baseline_night_count": 17,
+          "typical_millis": 44.93016862060995,
+          "lower_millis": 42.972600736248715,
+          "upper_millis": 46.97691128043806,
+          "relative_deviation": -0.04534077398666769
+        },
+        {
+          "date": "2026-03-19",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.021,
+          "baseline_night_count": 18,
+          "typical_millis": 44.81449570593896,
+          "lower_millis": 42.86058114043652,
+          "upper_millis": 46.85748470831787,
+          "relative_deviation": 0.049236396824356765
+        },
+        {
+          "date": "2026-03-20",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.888,
+          "baseline_night_count": 19,
+          "typical_millis": 44.928002567670305,
+          "lower_millis": 42.963761467528144,
+          "upper_millis": 46.98204593297036,
+          "relative_deviation": -0.0008903704902094578
+        },
+        {
+          "date": "2026-03-21",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.586,
+          "baseline_night_count": 20,
+          "typical_millis": 44.92600159289064,
+          "lower_millis": 43.01308355278022,
+          "upper_millis": 46.92399271137476,
+          "relative_deviation": -0.007568035899826131
+        },
+        {
+          "date": "2026-03-22",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.494,
+          "baseline_night_count": 21,
+          "typical_millis": 44.90975240391384,
+          "lower_millis": 43.0435311476983,
+          "upper_millis": 46.85688667270728,
+          "relative_deviation": -0.03152438675637104
+        },
+        {
+          "date": "2026-03-23",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.837,
+          "baseline_night_count": 22,
+          "typical_millis": 44.84441143237388,
+          "lower_millis": 43.000838365814666,
+          "upper_millis": 46.767023926556085,
+          "relative_deviation": 0.06673269805623372
+        },
+        {
+          "date": "2026-03-24",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.654,
+          "baseline_night_count": 23,
+          "typical_millis": 44.970543613497405,
+          "lower_millis": 43.070493762855996,
+          "upper_millis": 46.95441394353244,
+          "relative_deviation": -0.007038910096750395
+        },
+        {
+          "date": "2026-03-25",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.047,
+          "baseline_night_count": 24,
+          "typical_millis": 44.95730960572092,
+          "lower_millis": 43.097634893173435,
+          "upper_millis": 46.897229789860084,
+          "relative_deviation": -0.020248311424869714
+        },
+        {
+          "date": "2026-03-26",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.215,
+          "baseline_night_count": 25,
+          "typical_millis": 44.920538569645274,
+          "lower_millis": 43.09200472036084,
+          "upper_millis": 46.82666305458651,
+          "relative_deviation": -0.01570636933819025
+        },
+        {
+          "date": "2026-03-27",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.214,
+          "baseline_night_count": 26,
+          "typical_millis": 44.893195433259116,
+          "lower_millis": 43.09685520385857,
+          "upper_millis": 46.76440976204578,
+          "relative_deviation": 0.029421041518518543
+        },
+        {
+          "date": "2026-03-28",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.83,
+          "baseline_night_count": 27,
+          "typical_millis": 44.941434210175224,
+          "lower_millis": 43.16068526498495,
+          "upper_millis": 46.79565434300601,
+          "relative_deviation": 0.01977163847662866
+        },
+        {
+          "date": "2026-03-29",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.938,
+          "baseline_night_count": 28,
+          "typical_millis": 44.972870045353524,
+          "lower_millis": 43.21608956043388,
+          "upper_millis": 46.801065544995375,
+          "relative_deviation": 0.021460270462462905
+        },
+        {
+          "date": "2026-03-30",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.98,
+          "baseline_night_count": 28,
+          "typical_millis": 44.98153027559436,
+          "lower_millis": 43.220421810292606,
+          "upper_millis": 46.814398869480016,
+          "relative_deviation": 0.02219732673139796
+        },
+        {
+          "date": "2026-03-31",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 50.086,
+          "baseline_night_count": 28,
+          "typical_millis": 45.09982524422779,
+          "lower_millis": 43.38245002561831,
+          "upper_millis": 46.88518596480297,
+          "relative_deviation": 0.11055862697406749
+        },
+        {
+          "date": "2026-04-01",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.095,
+          "baseline_night_count": 28,
+          "typical_millis": 45.21198565896975,
+          "lower_millis": 43.30257359414434,
+          "upper_millis": 47.205592590998016,
+          "relative_deviation": -0.024705520951791016
+        },
+        {
+          "date": "2026-04-02",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.862,
+          "baseline_night_count": 28,
+          "typical_millis": 45.103368437486765,
+          "lower_millis": 43.22333976976695,
+          "upper_millis": 47.06517023542453,
+          "relative_deviation": -0.02752274343339345
+        },
+        {
+          "date": "2026-04-03",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 43.206,
+          "baseline_night_count": 28,
+          "typical_millis": 45.21941650755442,
+          "lower_millis": 43.52109418125708,
+          "upper_millis": 46.9840124140147,
+          "relative_deviation": -0.044525486241470014
+        },
+        {
+          "date": "2026-04-04",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.408,
+          "baseline_night_count": 28,
+          "typical_millis": 45.25889787322422,
+          "lower_millis": 43.62019177795762,
+          "upper_millis": 46.95916623030602,
+          "relative_deviation": 0.025389529590281956
+        },
+        {
+          "date": "2026-04-05",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 33.329,
+          "baseline_night_count": 28,
+          "typical_millis": 45.298367385398535,
+          "lower_millis": 43.64498358549852,
+          "upper_millis": 47.014385599730545,
+          "relative_deviation": -0.2642339686011893
+        },
+        {
+          "date": "2026-04-06",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 31.321,
+          "baseline_night_count": 28,
+          "typical_millis": 44.84055999321697,
+          "lower_millis": 41.85603296228807,
+          "upper_millis": 48.03789748342593,
+          "relative_deviation": -0.30150292492471265
+        },
+        {
+          "date": "2026-04-07",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 30.204,
+          "baseline_night_count": 28,
+          "typical_millis": 44.2653117908223,
+          "lower_millis": 40.187649786097005,
+          "upper_millis": 48.75671601519172,
+          "relative_deviation": -0.3176598384140985
+        },
+        {
+          "date": "2026-04-08",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 30.228,
+          "baseline_night_count": 28,
+          "typical_millis": 43.70601686045686,
+          "lower_millis": 38.73839229162418,
+          "upper_millis": 49.31066564214532,
+          "relative_deviation": -0.30837897911148093
+        },
+        {
+          "date": "2026-04-09",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 32.542,
+          "baseline_night_count": 28,
+          "typical_millis": 43.02170566316698,
+          "lower_millis": 37.46362828043934,
+          "upper_millis": 49.4043754735458,
+          "relative_deviation": -0.2435911245643424
+        }
+      ]
+    },
+    {
+      "name": "stable history with missing nights",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 45.37
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 46.192
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 49.283
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 48.067
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 47.133
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 43.655
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 41.478
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 46.375
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 43.194
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 48.079
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 45.767
+        },
+        {
+          "date": "2026-03-13",
+          "rmssd_millis": 42.395
+        },
+        {
+          "date": "2026-03-14",
+          "rmssd_millis": 45.974
+        },
+        {
+          "date": "2026-03-15",
+          "rmssd_millis": 47.627
+        },
+        {
+          "date": "2026-03-16",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-17",
+          "rmssd_millis": 42.269
+        },
+        {
+          "date": "2026-03-18",
+          "rmssd_millis": 45.954
+        },
+        {
+          "date": "2026-03-19",
+          "rmssd_millis": 46.304
+        },
+        {
+          "date": "2026-03-20",
+          "rmssd_millis": 48.067
+        },
+        {
+          "date": "2026-03-21",
+          "rmssd_millis": 47.676
+        },
+        {
+          "date": "2026-03-22",
+          "rmssd_millis": 41.846
+        },
+        {
+          "date": "2026-03-23",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-24",
+          "rmssd_millis": 47.234
+        },
+        {
+          "date": "2026-03-25",
+          "rmssd_millis": 39.285
+        },
+        {
+          "date": "2026-03-26",
+          "rmssd_millis": 47.887
+        },
+        {
+          "date": "2026-03-27",
+          "rmssd_millis": 42.077
+        },
+        {
+          "date": "2026-03-28",
+          "rmssd_millis": 43.507
+        },
+        {
+          "date": "2026-03-29",
+          "rmssd_millis": 50.508
+        },
+        {
+          "date": "2026-03-30",
+          "rmssd_millis": 44.768
+        },
+        {
+          "date": "2026-03-31",
+          "rmssd_millis": 43.926
+        },
+        {
+          "date": "2026-04-01",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-02",
+          "rmssd_millis": 44.663
+        },
+        {
+          "date": "2026-04-03",
+          "rmssd_millis": 42.802
+        },
+        {
+          "date": "2026-04-04",
+          "rmssd_millis": 45.909
+        },
+        {
+          "date": "2026-04-05",
+          "rmssd_millis": 53.389
+        },
+        {
+          "date": "2026-04-06",
+          "rmssd_millis": 48.435
+        },
+        {
+          "date": "2026-04-07",
+          "rmssd_millis": 46.604
+        },
+        {
+          "date": "2026-04-08",
+          "rmssd_millis": 45.936
+        },
+        {
+          "date": "2026-04-09",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-10",
+          "rmssd_millis": 47.304
+        },
+        {
+          "date": "2026-04-11",
+          "rmssd_millis": 42.019
+        },
+        {
+          "date": "2026-04-12",
+          "rmssd_millis": 46.863
+        },
+        {
+          "date": "2026-04-13",
+          "rmssd_millis": 45.188
+        },
+        {
+          "date": "2026-04-14",
+          "rmssd_millis": 51.621
+        },
+        {
+          "date": "2026-04-15",
+          "rmssd_millis": 44.247
+        },
+        {
+          "date": "2026-04-16",
+          "rmssd_millis": 49.74
+        },
+        {
+          "date": "2026-04-17",
+          "rmssd_millis": 41.026
+        },
+        {
+          "date": "2026-04-18",
+          "rmssd_millis": 46.141
+        },
+        {
+          "date": "2026-04-19",
+          "rmssd_millis": 42.51
+        },
+        {
+          "date": "2026-04-20",
+          "rmssd_millis": 41.95
+        },
+        {
+          "date": "2026-04-21",
+          "rmssd_millis": 47.918
+        },
+        {
+          "date": "2026-04-22",
+          "rmssd_millis": 41.596
+        },
+        {
+          "date": "2026-04-23",
+          "rmssd_millis": 44.506
+        },
+        {
+          "date": "2026-04-24",
+          "rmssd_millis": 42.543
+        },
+        {
+          "date": "2026-04-25",
+          "rmssd_millis": 46.448
+        },
+        {
+          "date": "2026-04-26",
+          "rmssd_millis": 46.011
+        },
+        {
+          "date": "2026-04-27",
+          "rmssd_millis": 37.844
+        },
+        {
+          "date": "2026-04-28",
+          "rmssd_millis": 47.597
+        },
+        {
+          "date": "2026-04-29",
+          "rmssd_millis": 42.859
+        },
+        {
+          "date": "2026-04-30",
+          "rmssd_millis": 52.841
+        },
+        {
+          "date": "2026-05-01",
+          "rmssd_millis": 48.299
+        },
+        {
+          "date": "2026-05-02",
+          "rmssd_millis": 48.579
+        },
+        {
+          "date": "2026-05-03",
+          "rmssd_millis": 37.28
+        },
+        {
+          "date": "2026-05-04",
+          "rmssd_millis": 51.778
+        },
+        {
+          "date": "2026-05-05",
+          "rmssd_millis": 45.242
+        },
+        {
+          "date": "2026-05-06",
+          "rmssd_millis": 40.554
+        },
+        {
+          "date": "2026-05-07",
+          "rmssd_millis": 46.212
+        },
+        {
+          "date": "2026-05-08",
+          "rmssd_millis": 49.927
+        },
+        {
+          "date": "2026-05-09",
+          "rmssd_millis": 39.777
+        },
+        {
+          "date": "2026-05-10",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-11",
+          "rmssd_millis": 43.953
+        },
+        {
+          "date": "2026-05-12",
+          "rmssd_millis": 43.128
+        },
+        {
+          "date": "2026-05-13",
+          "rmssd_millis": 43.618
+        },
+        {
+          "date": "2026-05-14",
+          "rmssd_millis": 42.257
+        },
+        {
+          "date": "2026-05-15",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-16",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-17",
+          "rmssd_millis": 48.907
+        },
+        {
+          "date": "2026-05-18",
+          "rmssd_millis": 50.297
+        },
+        {
+          "date": "2026-05-19",
+          "rmssd_millis": 43.959
+        },
+        {
+          "date": "2026-05-20",
+          "rmssd_millis": 49.037
+        },
+        {
+          "date": "2026-05-21",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-22",
+          "rmssd_millis": 47.375
+        },
+        {
+          "date": "2026-05-23",
+          "rmssd_millis": 41.368
+        },
+        {
+          "date": "2026-05-24",
+          "rmssd_millis": 43.132
+        },
+        {
+          "date": "2026-05-25",
+          "rmssd_millis": 47.248
+        },
+        {
+          "date": "2026-05-26",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-27",
+          "rmssd_millis": 46.822
+        },
+        {
+          "date": "2026-05-28",
+          "rmssd_millis": 40.224
+        },
+        {
+          "date": "2026-05-29",
+          "rmssd_millis": 42.631
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.37,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 46.192,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 49.283,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 48.067,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 47.133,
+          "baseline_night_count": 4,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 43.655,
+          "baseline_night_count": 5,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 41.478,
+          "baseline_night_count": 6,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.375,
+          "baseline_night_count": 7,
+          "typical_millis": 45.81504139538265,
+          "lower_millis": 43.19443239628181,
+          "upper_millis": 48.59464291146258,
+          "relative_deviation": 0.012222156470075518
+        },
+        {
+          "date": "2026-03-10",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 43.194,
+          "baseline_night_count": 8,
+          "typical_millis": 45.88466477924282,
+          "lower_millis": 43.442164255803725,
+          "upper_millis": 48.464492917666085,
+          "relative_deviation": -0.05863973927210675
+        },
+        {
+          "date": "2026-03-11",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 48.079,
+          "baseline_night_count": 9,
+          "typical_millis": 45.57760998387977,
+          "lower_millis": 43.13897469337146,
+          "upper_millis": 48.154100708421524,
+          "relative_deviation": 0.05488199177194564
+        },
+        {
+          "date": "2026-03-12",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.767,
+          "baseline_night_count": 10,
+          "typical_millis": 45.821777861406,
+          "lower_millis": 43.39008953235211,
+          "upper_millis": 48.38974404084893,
+          "relative_deviation": -0.001195454737083268
+        },
+        {
+          "date": "2026-03-13",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.395,
+          "baseline_night_count": 11,
+          "typical_millis": 45.81679534779411,
+          "lower_millis": 43.50688849086779,
+          "upper_millis": 48.24934185726178,
+          "relative_deviation": -0.07468430128775594
+        },
+        {
+          "date": "2026-03-14",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.974,
+          "baseline_night_count": 12,
+          "typical_millis": 45.521392299711984,
+          "lower_millis": 43.120880665090944,
+          "upper_millis": 48.0555388698694,
+          "relative_deviation": 0.00994274729797473
+        },
+        {
+          "date": "2026-03-15",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.627,
+          "baseline_night_count": 13,
+          "typical_millis": 45.556049518477494,
+          "lower_millis": 43.25021717825013,
+          "upper_millis": 47.984814484900134,
+          "relative_deviation": 0.045459395698534744
+        },
+        {
+          "date": "2026-03-16",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 14,
+          "typical_millis": 45.70094073376264,
+          "lower_millis": 43.41567240046676,
+          "upper_millis": 48.106498609208025,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-17",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.269,
+          "baseline_night_count": 14,
+          "typical_millis": 45.70094073376264,
+          "lower_millis": 43.41567240046676,
+          "upper_millis": 48.106498609208025,
+          "relative_deviation": -0.07509562557488492
+        },
+        {
+          "date": "2026-03-18",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.954,
+          "baseline_night_count": 15,
+          "typical_millis": 45.46371586406177,
+          "lower_millis": 43.10033259506966,
+          "upper_millis": 47.956693967706975,
+          "relative_deviation": 0.010784075314129726
+        },
+        {
+          "date": "2026-03-19",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.304,
+          "baseline_night_count": 16,
+          "typical_millis": 45.49420479269595,
+          "lower_millis": 43.20436765860239,
+          "upper_millis": 47.905403594251155,
+          "relative_deviation": 0.01779996399528372
+        },
+        {
+          "date": "2026-03-20",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 48.067,
+          "baseline_night_count": 17,
+          "typical_millis": 45.541445328776895,
+          "lower_millis": 43.31229600932963,
+          "upper_millis": 47.88532203850894,
+          "relative_deviation": 0.055456181792000514
+        },
+        {
+          "date": "2026-03-21",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.676,
+          "baseline_night_count": 18,
+          "typical_millis": 45.67820647494002,
+          "lower_millis": 43.43644964421316,
+          "upper_millis": 48.03566046161019,
+          "relative_deviation": 0.043736251469418175
+        },
+        {
+          "date": "2026-03-22",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.846,
+          "baseline_night_count": 19,
+          "typical_millis": 45.7812350707077,
+          "lower_millis": 43.55364764715768,
+          "upper_millis": 48.1227543001482,
+          "relative_deviation": -0.08595738111105689
+        },
+        {
+          "date": "2026-03-23",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 20,
+          "typical_millis": 45.57596018441468,
+          "lower_millis": 43.24297130318828,
+          "upper_millis": 48.034815465564556,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-24",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.234,
+          "baseline_night_count": 20,
+          "typical_millis": 45.57596018441468,
+          "lower_millis": 43.24297130318828,
+          "upper_millis": 48.034815465564556,
+          "relative_deviation": 0.036379701247683416
+        },
+        {
+          "date": "2026-03-25",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 39.285,
+          "baseline_night_count": 21,
+          "typical_millis": 45.653578221525756,
+          "lower_millis": 43.34869410011022,
+          "upper_millis": 48.08101484246721,
+          "relative_deviation": -0.13949789851352679
+        },
+        {
+          "date": "2026-03-26",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.887,
+          "baseline_night_count": 22,
+          "typical_millis": 45.34286953269399,
+          "lower_millis": 42.708722935384834,
+          "upper_millis": 48.13948243241666,
+          "relative_deviation": 0.05610872213262974
+        },
+        {
+          "date": "2026-03-27",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.077,
+          "baseline_night_count": 23,
+          "typical_millis": 45.450619912110156,
+          "lower_millis": 42.82213276825303,
+          "upper_millis": 48.24044756422297,
+          "relative_deviation": -0.07422604837148261
+        },
+        {
+          "date": "2026-03-28",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.507,
+          "baseline_night_count": 24,
+          "typical_millis": 45.30479652821718,
+          "lower_millis": 42.651457077307285,
+          "upper_millis": 48.12319974773396,
+          "relative_deviation": -0.03968225587543395
+        },
+        {
+          "date": "2026-03-29",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 50.508,
+          "baseline_night_count": 25,
+          "typical_millis": 45.23147833894973,
+          "lower_millis": 42.613029565578266,
+          "upper_millis": 48.010823299442066,
+          "relative_deviation": 0.11665596294487135
+        },
+        {
+          "date": "2026-03-30",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.768,
+          "baseline_night_count": 26,
+          "typical_millis": 45.42383899575721,
+          "lower_millis": 42.67999617605839,
+          "upper_millis": 48.3440799900987,
+          "relative_deviation": -0.014438211526297096
+        },
+        {
+          "date": "2026-03-31",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.926,
+          "baseline_night_count": 26,
+          "typical_millis": 45.400508500403696,
+          "lower_millis": 42.65529351850145,
+          "upper_millis": 48.32240038862219,
+          "relative_deviation": -0.032477797035920464
+        },
+        {
+          "date": "2026-04-01",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 26,
+          "typical_millis": 45.31276049580842,
+          "lower_millis": 42.563393999622306,
+          "upper_millis": 48.23972129122775,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-02",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.663,
+          "baseline_night_count": 25,
+          "typical_millis": 45.16078225424777,
+          "lower_millis": 42.46937843821348,
+          "upper_millis": 48.022747890759426,
+          "relative_deviation": -0.011022445347499521
+        },
+        {
+          "date": "2026-04-03",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.802,
+          "baseline_night_count": 25,
+          "typical_millis": 45.0282937804453,
+          "lower_millis": 42.402645883368514,
+          "upper_millis": 47.8165265053271,
+          "relative_deviation": -0.04944210836192353
+        },
+        {
+          "date": "2026-04-04",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.909,
+          "baseline_night_count": 25,
+          "typical_millis": 44.85501952844121,
+          "lower_millis": 42.23782658041963,
+          "upper_millis": 47.63438225369155,
+          "relative_deviation": 0.023497492201301817
+        },
+        {
+          "date": "2026-04-05",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 53.389,
+          "baseline_night_count": 25,
+          "typical_millis": 44.94543661918045,
+          "lower_millis": 42.327332504931206,
+          "upper_millis": 47.72548028282724,
+          "relative_deviation": 0.18786252878932475
+        },
+        {
+          "date": "2026-04-06",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 48.435,
+          "baseline_night_count": 25,
+          "typical_millis": 45.40157958856794,
+          "lower_millis": 42.46789180042061,
+          "upper_millis": 48.53792693134472,
+          "relative_deviation": 0.06681310295635345
+        },
+        {
+          "date": "2026-04-07",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.604,
+          "baseline_night_count": 25,
+          "typical_millis": 45.48057828812908,
+          "lower_millis": 42.493694149866606,
+          "upper_millis": 48.677410679512114,
+          "relative_deviation": 0.024701130771772606
+        },
+        {
+          "date": "2026-04-08",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.936,
+          "baseline_night_count": 25,
+          "typical_millis": 45.61902183873095,
+          "lower_millis": 42.653232509135286,
+          "upper_millis": 48.79103015408953,
+          "relative_deviation": 0.006948376981637416
+        },
+        {
+          "date": "2026-04-09",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 25,
+          "typical_millis": 45.5358951989961,
+          "lower_millis": 42.61262882888845,
+          "upper_millis": 48.65970038835655,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-10",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.304,
+          "baseline_night_count": 24,
+          "typical_millis": 45.526291198447964,
+          "lower_millis": 42.54325148082566,
+          "upper_millis": 48.71849513476951,
+          "relative_deviation": 0.03904796008537237
+        },
+        {
+          "date": "2026-04-11",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.019,
+          "baseline_night_count": 24,
+          "typical_millis": 45.73460224431459,
+          "lower_millis": 42.79486862703295,
+          "upper_millis": 48.876276748852895,
+          "relative_deviation": -0.08124269288417141
+        },
+        {
+          "date": "2026-04-12",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.863,
+          "baseline_night_count": 24,
+          "typical_millis": 45.56350575340442,
+          "lower_millis": 42.54133826478639,
+          "upper_millis": 48.80037020976736,
+          "relative_deviation": 0.028520506161852532
+        },
+        {
+          "date": "2026-04-13",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.188,
+          "baseline_night_count": 24,
+          "typical_millis": 45.53281507044209,
+          "lower_millis": 42.528645905996626,
+          "upper_millis": 48.74919490316402,
+          "relative_deviation": -0.0075728915488453286
+        },
+        {
+          "date": "2026-04-14",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 51.621,
+          "baseline_night_count": 25,
+          "typical_millis": 45.518972082227265,
+          "lower_millis": 42.57612390239844,
+          "upper_millis": 48.665228994832574,
+          "relative_deviation": 0.1340546070932751
+        },
+        {
+          "date": "2026-04-15",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.247,
+          "baseline_night_count": 25,
+          "typical_millis": 45.88435421914428,
+          "lower_millis": 42.80339962353577,
+          "upper_millis": 49.18707347138491,
+          "relative_deviation": -0.03568436882263293
+        },
+        {
+          "date": "2026-04-16",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 49.74,
+          "baseline_night_count": 25,
+          "typical_millis": 45.814931777454696,
+          "lower_millis": 42.72253517115052,
+          "upper_millis": 49.131166148357146,
+          "relative_deviation": 0.08567224855012912
+        },
+        {
+          "date": "2026-04-17",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.026,
+          "baseline_night_count": 25,
+          "typical_millis": 45.94629906236635,
+          "lower_millis": 42.763967617527875,
+          "upper_millis": 49.365447481611504,
+          "relative_deviation": -0.10708803892317109
+        },
+        {
+          "date": "2026-04-18",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.141,
+          "baseline_night_count": 25,
+          "typical_millis": 45.65612214159266,
+          "lower_millis": 42.37560647041307,
+          "upper_millis": 49.190599560231114,
+          "relative_deviation": 0.010620215551894407
+        },
+        {
+          "date": "2026-04-19",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.51,
+          "baseline_night_count": 25,
+          "typical_millis": 45.59639518575298,
+          "lower_millis": 42.341595390646525,
+          "upper_millis": 49.10139154545476,
+          "relative_deviation": -0.0676894560014989
+        },
+        {
+          "date": "2026-04-20",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.95,
+          "baseline_night_count": 25,
+          "typical_millis": 45.625117426444035,
+          "lower_millis": 42.397791012106936,
+          "upper_millis": 49.09810842697865,
+          "relative_deviation": -0.08055031162098347
+        },
+        {
+          "date": "2026-04-21",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.918,
+          "baseline_night_count": 26,
+          "typical_millis": 45.477986124965575,
+          "lower_millis": 42.24498939033002,
+          "upper_millis": 48.958403158126686,
+          "relative_deviation": 0.05365263686764177
+        },
+        {
+          "date": "2026-04-22",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.596,
+          "baseline_night_count": 26,
+          "typical_millis": 45.503141084066975,
+          "lower_millis": 42.253626619335726,
+          "upper_millis": 49.00255940561096,
+          "relative_deviation": -0.08586530492144584
+        },
+        {
+          "date": "2026-04-23",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.506,
+          "baseline_night_count": 26,
+          "typical_millis": 45.60329021262461,
+          "lower_millis": 42.50712542958667,
+          "upper_millis": 48.92497568817806,
+          "relative_deviation": -0.024061645716975888
+        },
+        {
+          "date": "2026-04-24",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.543,
+          "baseline_night_count": 26,
+          "typical_millis": 45.47504489517941,
+          "lower_millis": 42.41181626598425,
+          "upper_millis": 48.759517754422944,
+          "relative_deviation": -0.06447590985204765
+        },
+        {
+          "date": "2026-04-25",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.448,
+          "baseline_night_count": 26,
+          "typical_millis": 45.49431300268652,
+          "lower_millis": 42.449253004017734,
+          "upper_millis": 48.75780771431987,
+          "relative_deviation": 0.02096277390224932
+        },
+        {
+          "date": "2026-04-26",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.011,
+          "baseline_night_count": 26,
+          "typical_millis": 45.60891302631525,
+          "lower_millis": 42.57750890285824,
+          "upper_millis": 48.85614497052801,
+          "relative_deviation": 0.008815973611402628
+        },
+        {
+          "date": "2026-04-27",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 37.844,
+          "baseline_night_count": 26,
+          "typical_millis": 45.445625725217475,
+          "lower_millis": 42.55999999329749,
+          "upper_millis": 48.52690079609493,
+          "relative_deviation": -0.16726858974678793
+        },
+        {
+          "date": "2026-04-28",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.597,
+          "baseline_night_count": 26,
+          "typical_millis": 45.152887004653365,
+          "lower_millis": 41.89971421047246,
+          "upper_millis": 48.65864226695416,
+          "relative_deviation": 0.05412971700114655
+        },
+        {
+          "date": "2026-04-29",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.859,
+          "baseline_night_count": 26,
+          "typical_millis": 45.29249165627873,
+          "lower_millis": 42.00940515785481,
+          "upper_millis": 48.83215538819671,
+          "relative_deviation": -0.05372836793229019
+        },
+        {
+          "date": "2026-04-30",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 52.841,
+          "baseline_night_count": 27,
+          "typical_millis": 45.19994538545702,
+          "lower_millis": 41.952913553906804,
+          "upper_millis": 48.698287908493604,
+          "relative_deviation": 0.16905008511363095
+        },
+        {
+          "date": "2026-05-01",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 48.299,
+          "baseline_night_count": 27,
+          "typical_millis": 45.48230546865129,
+          "lower_millis": 41.97238313418988,
+          "upper_millis": 49.2857435359355,
+          "relative_deviation": 0.061929458111795066
+        },
+        {
+          "date": "2026-05-02",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 48.579,
+          "baseline_night_count": 27,
+          "typical_millis": 45.686296607645694,
+          "lower_millis": 42.16689103845547,
+          "upper_millis": 49.499444856350785,
+          "relative_deviation": 0.0633166530698881
+        },
+        {
+          "date": "2026-05-03",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 37.28,
+          "baseline_night_count": 27,
+          "typical_millis": 45.78205065660821,
+          "lower_millis": 42.218714705667644,
+          "upper_millis": 49.64613861262015,
+          "relative_deviation": -0.18570707372586903
+        },
+        {
+          "date": "2026-05-04",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 51.778,
+          "baseline_night_count": 27,
+          "typical_millis": 45.177100800524336,
+          "lower_millis": 41.52728031383279,
+          "upper_millis": 49.14770293928656,
+          "relative_deviation": 0.1461116158963227
+        },
+        {
+          "date": "2026-05-05",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.242,
+          "baseline_night_count": 27,
+          "typical_millis": 45.28891448646039,
+          "lower_millis": 41.50344516186573,
+          "upper_millis": 49.41965100397267,
+          "relative_deviation": -0.0010358933746230647
+        },
+        {
+          "date": "2026-05-06",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 40.554,
+          "baseline_night_count": 27,
+          "typical_millis": 45.23919022764609,
+          "lower_millis": 41.465657812020325,
+          "upper_millis": 49.356128431173055,
+          "relative_deviation": -0.10356485613623834
+        },
+        {
+          "date": "2026-05-07",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.212,
+          "baseline_night_count": 27,
+          "typical_millis": 45.03087619723523,
+          "lower_millis": 41.174677924754505,
+          "upper_millis": 49.24822520279171,
+          "relative_deviation": 0.026229198774446516
+        },
+        {
+          "date": "2026-05-08",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 49.927,
+          "baseline_night_count": 28,
+          "typical_millis": 45.07253472179261,
+          "lower_millis": 41.27617653192495,
+          "upper_millis": 49.218061287142625,
+          "relative_deviation": 0.10770340093299113
+        },
+        {
+          "date": "2026-05-09",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 39.777,
+          "baseline_night_count": 28,
+          "typical_millis": 45.15949110492284,
+          "lower_millis": 41.28668299028063,
+          "upper_millis": 49.39557961911591,
+          "relative_deviation": -0.11918848005654559
+        },
+        {
+          "date": "2026-05-10",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 28,
+          "typical_millis": 45.071140776904556,
+          "lower_millis": 41.115177788029314,
+          "upper_millis": 49.40773311025285,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-05-11",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.953,
+          "baseline_night_count": 27,
+          "typical_millis": 45.00610784394269,
+          "lower_millis": 40.99736513622922,
+          "upper_millis": 49.406827402930546,
+          "relative_deviation": -0.023399220559002898
+        },
+        {
+          "date": "2026-05-12",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.128,
+          "baseline_night_count": 27,
+          "typical_millis": 44.95994079770601,
+          "lower_millis": 40.950957409430536,
+          "upper_millis": 49.361392368026166,
+          "relative_deviation": -0.040746067837337585
+        },
+        {
+          "date": "2026-05-13",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.618,
+          "baseline_night_count": 27,
+          "typical_millis": 44.66160814687838,
+          "lower_millis": 40.83825640182475,
+          "upper_millis": 48.84290902723719,
+          "relative_deviation": -0.023367007821264885
+        },
+        {
+          "date": "2026-05-14",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.257,
+          "baseline_night_count": 27,
+          "typical_millis": 44.63793109668807,
+          "lower_millis": 40.81253496447726,
+          "upper_millis": 48.82188509797196,
+          "relative_deviation": -0.05333874214579648
+        },
+        {
+          "date": "2026-05-15",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 27,
+          "typical_millis": 44.36919727637928,
+          "lower_millis": 40.65232203940941,
+          "upper_millis": 48.42590947306345,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-05-16",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 26,
+          "typical_millis": 44.50308576745714,
+          "lower_millis": 40.76307298241693,
+          "upper_millis": 48.586244802494186,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-05-17",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 48.907,
+          "baseline_night_count": 25,
+          "typical_millis": 44.43879254839262,
+          "lower_millis": 40.64343067958001,
+          "upper_millis": 48.58857262143606,
+          "relative_deviation": 0.10054745404573318
+        },
+        {
+          "date": "2026-05-18",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 50.297,
+          "baseline_night_count": 25,
+          "typical_millis": 44.68867177952136,
+          "lower_millis": 40.811247566504456,
+          "upper_millis": 48.934485086823855,
+          "relative_deviation": 0.12549776033058713
+        },
+        {
+          "date": "2026-05-19",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.959,
+          "baseline_night_count": 25,
+          "typical_millis": 45.014232689866745,
+          "lower_millis": 41.027796095223636,
+          "upper_millis": 49.388008557772935,
+          "relative_deviation": -0.023442200984229777
+        },
+        {
+          "date": "2026-05-20",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 49.037,
+          "baseline_night_count": 25,
+          "typical_millis": 44.859230175507626,
+          "lower_millis": 40.92014365849958,
+          "upper_millis": 49.17750408535493,
+          "relative_deviation": 0.09313066247787205
+        },
+        {
+          "date": "2026-05-21",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 25,
+          "typical_millis": 45.155505598799316,
+          "lower_millis": 41.17975928264355,
+          "upper_millis": 49.51509482821582,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-05-22",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.375,
+          "baseline_night_count": 24,
+          "typical_millis": 45.18277308015268,
+          "lower_millis": 41.12510472096528,
+          "upper_millis": 49.64079719830686,
+          "relative_deviation": 0.048519087484037104
+        },
+        {
+          "date": "2026-05-23",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 41.368,
+          "baseline_night_count": 24,
+          "typical_millis": 45.38575820486441,
+          "lower_millis": 41.32767173615795,
+          "upper_millis": 49.842320200879364,
+          "relative_deviation": -0.08852464658029635
+        },
+        {
+          "date": "2026-05-24",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.132,
+          "baseline_night_count": 24,
+          "typical_millis": 45.1672508747888,
+          "lower_millis": 41.05784860732444,
+          "upper_millis": 49.687955428384846,
+          "relative_deviation": -0.045060322144264586
+        },
+        {
+          "date": "2026-05-25",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.248,
+          "baseline_night_count": 24,
+          "typical_millis": 45.04581041519846,
+          "lower_millis": 40.93247044450196,
+          "upper_millis": 49.57250353880249,
+          "relative_deviation": 0.048887778119727665
+        },
+        {
+          "date": "2026-05-26",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 24,
+          "typical_millis": 45.46429955292217,
+          "lower_millis": 41.60718966521725,
+          "upper_millis": 49.67897496729538,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-05-27",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.822,
+          "baseline_night_count": 23,
+          "typical_millis": 45.373772845595994,
+          "lower_millis": 41.46454972956439,
+          "upper_millis": 49.65155236632961,
+          "relative_deviation": 0.031917715093523924
+        },
+        {
+          "date": "2026-05-28",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 40.224,
+          "baseline_night_count": 23,
+          "typical_millis": 45.548575826398384,
+          "lower_millis": 41.65174421642857,
+          "upper_millis": 49.80998512410091,
+          "relative_deviation": -0.11689884326333744
+        },
+        {
+          "date": "2026-05-29",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.631,
+          "baseline_night_count": 23,
+          "typical_millis": 45.011475240962305,
+          "lower_millis": 41.26509223543532,
+          "upper_millis": 49.09798557600121,
+          "relative_deviation": -0.0528859635952561
+        }
+      ]
+    },
+    {
+      "name": "custom parameters",
+      "params": {
+        "window_days": 14,
+        "min_baseline_nights": 5,
+        "normal_range_width_sd": 0.5
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 43.382
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 42.813
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.49
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 48.143
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 44.469
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 45.955
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 46.955
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 47.553
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 41.901
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 46.72
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 44.936
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 42.886
+        },
+        {
+          "date": "2026-03-13",
+          "rmssd_millis": 42.625
+        },
+        {
+          "date": "2026-03-14",
+          "rmssd_millis": 44.189
+        },
+        {
+          "date": "2026-03-15",
+          "rmssd_millis": 41.562
+        },
+        {
+          "date": "2026-03-16",
+          "rmssd_millis": 40.043
+        },
+        {
+          "date": "2026-03-17",
+          "rmssd_millis": 45.23
+        },
+        {
+          "date": "2026-03-18",
+          "rmssd_millis": 47.876
+        },
+        {
+          "date": "2026-03-19",
+          "rmssd_millis": 44.14
+        },
+        {
+          "date": "2026-03-20",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-21",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-22",
+          "rmssd_millis": 41.556
+        },
+        {
+          "date": "2026-03-23",
+          "rmssd_millis": 39.841
+        },
+        {
+          "date": "2026-03-24",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-25",
+          "rmssd_millis": 50.548
+        },
+        {
+          "date": "2026-03-26",
+          "rmssd_millis": 44.185
+        },
+        {
+          "date": "2026-03-27",
+          "rmssd_millis": 38.914
+        },
+        {
+          "date": "2026-03-28",
+          "rmssd_millis": 44.995
+        },
+        {
+          "date": "2026-03-29",
+          "rmssd_millis": 43.628
+        },
+        {
+          "date": "2026-03-30",
+          "rmssd_millis": 43.323
+        },
+        {
+          "date": "2026-03-31",
+          "rmssd_millis": 42.752
+        },
+        {
+          "date": "2026-04-01",
+          "rmssd_millis": 42.058
+        },
+        {
+          "date": "2026-04-02",
+          "rmssd_millis": 43.684
+        },
+        {
+          "date": "2026-04-03",
+          "rmssd_millis": 38.919
+        },
+        {
+          "date": "2026-04-04",
+          "rmssd_millis": 41.057
+        },
+        {
+          "date": "2026-04-05",
+          "rmssd_millis": 43.83
+        },
+        {
+          "date": "2026-04-06",
+          "rmssd_millis": 47.837
+        },
+        {
+          "date": "2026-04-07",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-08",
+          "rmssd_millis": 52.187
+        },
+        {
+          "date": "2026-04-09",
+          "rmssd_millis": 49.572
+        },
+        {
+          "date": "2026-04-10",
+          "rmssd_millis": 38.776
+        },
+        {
+          "date": "2026-04-11",
+          "rmssd_millis": 46.935
+        },
+        {
+          "date": "2026-04-12",
+          "rmssd_millis": 48.667
+        },
+        {
+          "date": "2026-04-13",
+          "rmssd_millis": 45.822
+        },
+        {
+          "date": "2026-04-14",
+          "rmssd_millis": 38.794
+        },
+        {
+          "date": "2026-04-15",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-16",
+          "rmssd_millis": 42.147
+        },
+        {
+          "date": "2026-04-17",
+          "rmssd_millis": 46.349
+        },
+        {
+          "date": "2026-04-18",
+          "rmssd_millis": 49.345
+        },
+        {
+          "date": "2026-04-19",
+          "rmssd_millis": 47.381
+        },
+        {
+          "date": "2026-04-20",
+          "rmssd_millis": 41.421
+        },
+        {
+          "date": "2026-04-21",
+          "rmssd_millis": 47.931
+        },
+        {
+          "date": "2026-04-22",
+          "rmssd_millis": 45.024
+        },
+        {
+          "date": "2026-04-23",
+          "rmssd_millis": 48.709
+        },
+        {
+          "date": "2026-04-24",
+          "rmssd_millis": 43.928
+        },
+        {
+          "date": "2026-04-25",
+          "rmssd_millis": 45.702
+        },
+        {
+          "date": "2026-04-26",
+          "rmssd_millis": 44.741
+        },
+        {
+          "date": "2026-04-27",
+          "rmssd_millis": 44.161
+        },
+        {
+          "date": "2026-04-28",
+          "rmssd_millis": 50.708
+        },
+        {
+          "date": "2026-04-29",
+          "rmssd_millis": 48.262
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 43.382,
+          "baseline_night_count": 0,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 42.813,
+          "baseline_night_count": 1,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 45.49,
+          "baseline_night_count": 2,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 48.143,
+          "baseline_night_count": 3,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "rmssd_millis": 44.469,
+          "baseline_night_count": 4,
+          "typical_millis": null,
+          "lower_millis": null,
+          "upper_millis": null,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 45.955,
+          "baseline_night_count": 5,
+          "typical_millis": 44.82066915762135,
+          "lower_millis": 43.79589260434376,
+          "upper_millis": 45.86942437468906,
+          "relative_deviation": 0.025308208549710276
+        },
+        {
+          "date": "2026-03-07",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 46.955,
+          "baseline_night_count": 6,
+          "typical_millis": 45.007760986223126,
+          "lower_millis": 44.05891123539288,
+          "upper_millis": 45.977045101507834,
+          "relative_deviation": 0.04326451641024587
+        },
+        {
+          "date": "2026-03-08",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.553,
+          "baseline_night_count": 7,
+          "typical_millis": 45.28091406075994,
+          "lower_millis": 44.33844944866766,
+          "upper_millis": 46.243411839462496,
+          "relative_deviation": 0.05017756346948454
+        },
+        {
+          "date": "2026-03-09",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.901,
+          "baseline_night_count": 8,
+          "typical_millis": 45.5588787461477,
+          "lower_millis": 44.59829746991563,
+          "upper_millis": 46.54014952042328,
+          "relative_deviation": -0.0802890423736996
+        },
+        {
+          "date": "2026-03-10",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 46.72,
+          "baseline_night_count": 9,
+          "typical_millis": 45.13716616358903,
+          "lower_millis": 44.05224881393216,
+          "upper_millis": 46.248802822413474,
+          "relative_deviation": 0.03506719563816563
+        },
+        {
+          "date": "2026-03-11",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.936,
+          "baseline_night_count": 10,
+          "typical_millis": 45.2930058980073,
+          "lower_millis": 44.23763958781112,
+          "upper_millis": 46.37354981847101,
+          "relative_deviation": -0.007882141865594439
+        },
+        {
+          "date": "2026-03-12",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.886,
+          "baseline_night_count": 11,
+          "typical_millis": 45.2604339499583,
+          "lower_millis": 44.25793536214788,
+          "upper_millis": 46.285640407223944,
+          "relative_deviation": -0.05246158162300352
+        },
+        {
+          "date": "2026-03-13",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.625,
+          "baseline_night_count": 12,
+          "typical_millis": 45.05764087539559,
+          "lower_millis": 44.0450994437284,
+          "upper_millis": 46.093459360896034,
+          "relative_deviation": -0.05398953047992294
+        },
+        {
+          "date": "2026-03-14",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.189,
+          "baseline_night_count": 13,
+          "typical_millis": 44.86568377281089,
+          "lower_millis": 43.8419585502997,
+          "upper_millis": 45.91331334097313,
+          "relative_deviation": -0.01508243530261244
+        },
+        {
+          "date": "2026-03-15",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.562,
+          "baseline_night_count": 14,
+          "typical_millis": 44.81700743363849,
+          "lower_millis": 43.8300005592931,
+          "upper_millis": 45.82624069533441,
+          "relative_deviation": -0.07262884382582324
+        },
+        {
+          "date": "2026-03-16",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 40.043,
+          "baseline_night_count": 14,
+          "typical_millis": 44.68001853342682,
+          "lower_millis": 43.61469967711304,
+          "upper_millis": 45.77135853109936,
+          "relative_deviation": -0.10378282475325495
+        },
+        {
+          "date": "2026-03-17",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.23,
+          "baseline_night_count": 14,
+          "typical_millis": 44.467059565085485,
+          "lower_millis": 43.24850377208987,
+          "upper_millis": 45.71994899025641,
+          "relative_deviation": 0.017157429395523893
+        },
+        {
+          "date": "2026-03-18",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.876,
+          "baseline_night_count": 14,
+          "typical_millis": 44.44885740350145,
+          "lower_millis": 43.234249671925745,
+          "upper_millis": 45.69758789545344,
+          "relative_deviation": 0.07710305273738216
+        },
+        {
+          "date": "2026-03-19",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.14,
+          "baseline_night_count": 14,
+          "typical_millis": 44.431203875691715,
+          "lower_millis": 43.23003851641407,
+          "upper_millis": 45.665744135150874,
+          "relative_deviation": -0.006554039735372386
+        },
+        {
+          "date": "2026-03-20",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 14,
+          "typical_millis": 44.40764281031527,
+          "lower_millis": 43.206529771569464,
+          "upper_millis": 45.64214599956546,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-21",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 13,
+          "typical_millis": 44.29079610260512,
+          "lower_millis": 43.064638420681895,
+          "upper_millis": 45.55186555242136,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-22",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.556,
+          "baseline_night_count": 12,
+          "typical_millis": 44.07572418543336,
+          "lower_millis": 42.86498912392265,
+          "upper_millis": 45.32065683847812,
+          "relative_deviation": -0.05716807226654963
+        },
+        {
+          "date": "2026-03-23",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 39.841,
+          "baseline_night_count": 12,
+          "typical_millis": 43.58336664635175,
+          "lower_millis": 42.45413931373732,
+          "upper_millis": 44.74263002231404,
+          "relative_deviation": -0.08586685550747863
+        },
+        {
+          "date": "2026-03-24",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 12,
+          "typical_millis": 43.40065277737013,
+          "lower_millis": 42.16646549022434,
+          "upper_millis": 44.67096399005825,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-03-25",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 50.548,
+          "baseline_night_count": 11,
+          "typical_millis": 43.11084875994865,
+          "lower_millis": 41.93299946030083,
+          "upper_millis": 44.3217824797557,
+          "relative_deviation": 0.172512289921805
+        },
+        {
+          "date": "2026-03-26",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.185,
+          "baseline_night_count": 11,
+          "typical_millis": 43.57454866055709,
+          "lower_millis": 42.016282213264546,
+          "upper_millis": 45.19060685411678,
+          "relative_deviation": 0.01400935541979531
+        },
+        {
+          "date": "2026-03-27",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 38.914,
+          "baseline_night_count": 11,
+          "typical_millis": 43.69291473469273,
+          "lower_millis": 42.13245725768242,
+          "upper_millis": 45.31116678852215,
+          "relative_deviation": -0.10937505002151315
+        },
+        {
+          "date": "2026-03-28",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.995,
+          "baseline_night_count": 11,
+          "typical_millis": 43.332604039116816,
+          "lower_millis": 41.6211387657289,
+          "upper_millis": 45.114444930973505,
+          "relative_deviation": 0.03836362936745075
+        },
+        {
+          "date": "2026-03-29",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.628,
+          "baseline_night_count": 11,
+          "typical_millis": 43.40386782471634,
+          "lower_millis": 41.67664943977523,
+          "upper_millis": 45.20266786003916,
+          "relative_deviation": 0.00516387562944387
+        },
+        {
+          "date": "2026-03-30",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.323,
+          "baseline_night_count": 11,
+          "typical_millis": 43.595712890475795,
+          "lower_millis": 41.887725093650936,
+          "upper_millis": 45.37334453421716,
+          "relative_deviation": -0.006255497900927165
+        },
+        {
+          "date": "2026-03-31",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 42.752,
+          "baseline_night_count": 11,
+          "typical_millis": 43.90885777728584,
+          "lower_millis": 42.294300380731265,
+          "upper_millis": 45.58504985187747,
+          "relative_deviation": -0.026346797339927175
+        },
+        {
+          "date": "2026-04-01",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.058,
+          "baseline_night_count": 11,
+          "typical_millis": 43.68452124995179,
+          "lower_millis": 42.08460750335264,
+          "upper_millis": 45.34525827965636,
+          "relative_deviation": -0.037233354135787544
+        },
+        {
+          "date": "2026-04-02",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.684,
+          "baseline_night_count": 11,
+          "typical_millis": 43.17299672137769,
+          "lower_millis": 41.7150457756934,
+          "upper_millis": 44.681903405465135,
+          "relative_deviation": 0.011836178107351047
+        },
+        {
+          "date": "2026-04-03",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 38.919,
+          "baseline_night_count": 11,
+          "typical_millis": 43.1322586882783,
+          "lower_millis": 41.681184240761304,
+          "upper_millis": 44.63385034375356,
+          "relative_deviation": -0.09768231055850796
+        },
+        {
+          "date": "2026-04-04",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.057,
+          "baseline_night_count": 12,
+          "typical_millis": 42.76437775749784,
+          "lower_millis": 41.25870049777288,
+          "upper_millis": 44.32500255515059,
+          "relative_deviation": -0.03992523326727193
+        },
+        {
+          "date": "2026-04-05",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.83,
+          "baseline_night_count": 13,
+          "typical_millis": 42.63055705586647,
+          "lower_millis": 41.173373839491866,
+          "upper_millis": 44.13931202184706,
+          "relative_deviation": 0.028135755827954245
+        },
+        {
+          "date": "2026-04-06",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.837,
+          "baseline_night_count": 13,
+          "typical_millis": 42.80562408706699,
+          "lower_millis": 41.343697796389925,
+          "upper_millis": 44.319244555896624,
+          "relative_deviation": 0.11754006676083395
+        },
+        {
+          "date": "2026-04-07",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 13,
+          "typical_millis": 43.41213234139597,
+          "lower_millis": 41.87251313050465,
+          "upper_millis": 45.008362133724276,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-08",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 52.187,
+          "baseline_night_count": 13,
+          "typical_millis": 43.41213234139597,
+          "lower_millis": 41.87251313050465,
+          "upper_millis": 45.008362133724276,
+          "relative_deviation": 0.20212938608032127
+        },
+        {
+          "date": "2026-04-09",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 49.572,
+          "baseline_night_count": 13,
+          "typical_millis": 43.518823458439535,
+          "lower_millis": 41.85168098810274,
+          "upper_millis": 45.252375782592964,
+          "relative_deviation": 0.13909329482083188
+        },
+        {
+          "date": "2026-04-10",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 38.776,
+          "baseline_night_count": 13,
+          "typical_millis": 43.90564324170435,
+          "lower_millis": 42.055694152972556,
+          "upper_millis": 45.8369680323435,
+          "relative_deviation": -0.11683334676285728
+        },
+        {
+          "date": "2026-04-11",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 46.935,
+          "baseline_night_count": 13,
+          "typical_millis": 43.89364653422109,
+          "lower_millis": 42.03538268184115,
+          "upper_millis": 45.83405890826903,
+          "relative_deviation": 0.06928915015998416
+        },
+        {
+          "date": "2026-04-12",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 48.667,
+          "baseline_night_count": 13,
+          "typical_millis": 44.03640522166759,
+          "lower_millis": 42.13455101417223,
+          "upper_millis": 46.024104640266565,
+          "relative_deviation": 0.10515378707737888
+        },
+        {
+          "date": "2026-04-13",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.822,
+          "baseline_night_count": 13,
+          "typical_millis": 44.40821754537067,
+          "lower_millis": 42.40232482176555,
+          "upper_millis": 46.509001424956615,
+          "relative_deviation": 0.031836054964037075
+        },
+        {
+          "date": "2026-04-14",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 38.794,
+          "baseline_night_count": 13,
+          "typical_millis": 44.60020380226431,
+          "lower_millis": 42.58440971592529,
+          "upper_millis": 46.71141839168477,
+          "relative_deviation": -0.13018334687451671
+        },
+        {
+          "date": "2026-04-15",
+          "status": "NO_MEASUREMENT",
+          "rmssd_millis": null,
+          "baseline_night_count": 13,
+          "typical_millis": 44.26814404081097,
+          "lower_millis": 42.11257312785268,
+          "upper_millis": 46.534049839901364,
+          "relative_deviation": null
+        },
+        {
+          "date": "2026-04-16",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 42.147,
+          "baseline_night_count": 12,
+          "typical_millis": 44.4574831483034,
+          "lower_millis": 42.22522049290429,
+          "upper_millis": 46.807755763260374,
+          "relative_deviation": -0.05197062417132303
+        },
+        {
+          "date": "2026-04-17",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 46.349,
+          "baseline_night_count": 12,
+          "typical_millis": 44.324981356481324,
+          "lower_millis": 42.07689669679669,
+          "upper_millis": 46.693176695276335,
+          "relative_deviation": 0.045663158372038826
+        },
+        {
+          "date": "2026-04-18",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 49.345,
+          "baseline_night_count": 12,
+          "typical_millis": 44.975063608627615,
+          "lower_millis": 42.86360358876606,
+          "upper_millis": 47.19053409523029,
+          "relative_deviation": 0.09716353998739202
+        },
+        {
+          "date": "2026-04-19",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 47.381,
+          "baseline_night_count": 12,
+          "typical_millis": 45.669520094189195,
+          "lower_millis": 43.55161853674209,
+          "upper_millis": 47.89041454048272,
+          "relative_deviation": 0.03747532057006597
+        },
+        {
+          "date": "2026-04-20",
+          "status": "BELOW_NORMAL",
+          "rmssd_millis": 41.421,
+          "baseline_night_count": 12,
+          "typical_millis": 45.96696646501555,
+          "lower_millis": 43.84412850350774,
+          "upper_millis": 48.19258765348289,
+          "relative_deviation": -0.0988963774338989
+        },
+        {
+          "date": "2026-04-21",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 47.931,
+          "baseline_night_count": 12,
+          "typical_millis": 45.41861614228301,
+          "lower_millis": 43.24425926882037,
+          "upper_millis": 47.702301465188704,
+          "relative_deviation": 0.05531616925197458
+        },
+        {
+          "date": "2026-04-22",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.024,
+          "baseline_night_count": 13,
+          "typical_millis": 45.60711057719579,
+          "lower_millis": 43.488861733202626,
+          "upper_millis": 47.82853476278804,
+          "relative_deviation": -0.012785518964390508
+        },
+        {
+          "date": "2026-04-23",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 48.709,
+          "baseline_night_count": 13,
+          "typical_millis": 45.092092059929215,
+          "lower_millis": 43.19274095461227,
+          "upper_millis": 47.07496494556243,
+          "relative_deviation": 0.08021157978795412
+        },
+        {
+          "date": "2026-04-24",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 43.928,
+          "baseline_night_count": 13,
+          "typical_millis": 45.031216061395135,
+          "lower_millis": 43.16648156080388,
+          "upper_millis": 46.976504608366035,
+          "relative_deviation": -0.024498917814944732
+        },
+        {
+          "date": "2026-04-25",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 45.702,
+          "baseline_night_count": 13,
+          "typical_millis": 45.465424071634146,
+          "lower_millis": 43.848978865382286,
+          "upper_millis": 47.141457783078714,
+          "relative_deviation": 0.005203425090528402
+        },
+        {
+          "date": "2026-04-26",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.741,
+          "baseline_night_count": 13,
+          "typical_millis": 45.372414524382826,
+          "lower_millis": 43.77242230945816,
+          "upper_millis": 47.03089048210156,
+          "relative_deviation": -0.013916264562987002
+        },
+        {
+          "date": "2026-04-27",
+          "status": "WITHIN_NORMAL",
+          "rmssd_millis": 44.161,
+          "baseline_night_count": 13,
+          "typical_millis": 45.07979958790212,
+          "lower_millis": 43.558046851683095,
+          "upper_millis": 46.65471658555086,
+          "relative_deviation": -0.02038162539100319
+        },
+        {
+          "date": "2026-04-28",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 50.708,
+          "baseline_night_count": 13,
+          "typical_millis": 44.95194670423431,
+          "lower_millis": 43.43381831766269,
+          "upper_millis": 46.52313774767985,
+          "relative_deviation": 0.12804903275131108
+        },
+        {
+          "date": "2026-04-29",
+          "status": "ABOVE_NORMAL",
+          "rmssd_millis": 48.262,
+          "baseline_night_count": 13,
+          "typical_millis": 45.88762440967548,
+          "lower_millis": 44.51989874401252,
+          "upper_millis": 47.297368892750164,
+          "relative_deviation": 0.051743266749365135
+        }
+      ]
+    }
+  ]
+}

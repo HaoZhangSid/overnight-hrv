@@ -8,19 +8,35 @@ then review the diff: an unexpected change in expected outputs is a behaviour ch
 import dataclasses
 import json
 from collections.abc import Callable
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from overnight_hrv.artifacts import ArtifactDetectionParams, detect_artifacts
+from overnight_hrv.baseline import (
+    BaselineParams,
+    NightlyRmssd,
+    assess_baseline,
+    distance_to_nearest_boundary,
+)
 from overnight_hrv.rmssd import RmssdParams, calculate_rmssd
-from overnight_hrv.synthetic import clean_night, with_extra_beat, with_missed_beat, with_spike
+from overnight_hrv.synthetic import (
+    clean_night,
+    nightly_rmssd_series,
+    with_extra_beat,
+    with_missed_beat,
+    with_spike,
+)
 
 GOLDEN_DIR = Path(__file__).resolve().parents[3] / "golden"
 GENERATED_BY = "python -m overnight_hrv.golden"
 DEFAULT_DETECTION = ArtifactDetectionParams()
 DEFAULT_RMSSD = RmssdParams()
+DEFAULT_BASELINE = BaselineParams()
+BASELINE_START = date(2026, 3, 1)
+BOUNDARY_CLEARANCE = 1e-9
 
 
 def _rounded(rr_millis: np.ndarray | list[float]) -> list[float]:
@@ -178,11 +194,100 @@ def build_rmssd_vectors() -> dict[str, Any]:
     }
 
 
+# Personal baseline ----------------------------------------------------------------------------
+
+
+def _consecutive_nights(
+    values: list[float | None], start: date = BASELINE_START
+) -> list[NightlyRmssd]:
+    return [
+        NightlyRmssd(start + timedelta(days=i), None if v is None else round(float(v), 3))
+        for i, v in enumerate(values)
+    ]
+
+
+def _synthetic_nights(count: int, seed: int, missing_share: float = 0.0) -> list[NightlyRmssd]:
+    rng = np.random.default_rng(seed)
+    values: list[float | None] = list(nightly_rmssd_series(count, seed=seed))
+    for i in np.flatnonzero(rng.random(count) < missing_share):
+        values[i] = None
+    return _consecutive_nights(values)
+
+
+def _with_gap() -> list[NightlyRmssd]:
+    before = _consecutive_nights(list(nightly_rmssd_series(10, seed=40)))
+    after_start = BASELINE_START + timedelta(days=50)
+    after = _consecutive_nights(list(nightly_rmssd_series(10, seed=41)), start=after_start)
+    return before + after
+
+
+def _sustained_drop() -> list[NightlyRmssd]:
+    history = list(nightly_rmssd_series(40, log_sd=0.05, seed=42))
+    return _consecutive_nights(history[:-5] + [v * 0.7 for v in history[-5:]])
+
+
+def _baseline_inputs() -> list[tuple[str, list[NightlyRmssd], BaselineParams]]:
+    four = BaselineParams(min_baseline_nights=4)
+    return [
+        ("empty", [], DEFAULT_BASELINE),
+        ("spec worked example", _consecutive_nights([50, 40, 45, 60, 48]), four),
+        ("spec low night", _consecutive_nights([50, 40, 45, 60, 35]), four),
+        ("spec missing night", _consecutive_nights([50, 40, 45, 60, None]), four),
+        ("cold start", _synthetic_nights(12, seed=43), DEFAULT_BASELINE),
+        ("gap longer than the window", _with_gap(), DEFAULT_BASELINE),
+        ("sustained drop", _sustained_drop(), DEFAULT_BASELINE),
+        (
+            "stable history with missing nights",
+            _synthetic_nights(90, seed=44, missing_share=0.15),
+            DEFAULT_BASELINE,
+        ),
+        (
+            "custom parameters",
+            _synthetic_nights(60, seed=45, missing_share=0.1),
+            BaselineParams(window_days=14, min_baseline_nights=5, normal_range_width_sd=0.5),
+        ),
+    ]
+
+
+def build_baseline_vectors() -> dict[str, Any]:
+    cases = []
+    for name, nights, params in _baseline_inputs():
+        assessments = assess_baseline(nights, params)
+        for assessment in assessments:
+            distance = distance_to_nearest_boundary(assessment)
+            if distance is not None and distance < BOUNDARY_CLEARANCE:
+                raise ValueError(f"Case {name!r}, {assessment.date}: too close to a range boundary")
+        expected = []
+        for assessment in assessments:
+            fields = dataclasses.asdict(assessment)
+            fields["date"] = assessment.date.isoformat()
+            fields["status"] = str(assessment.status)
+            expected.append(fields)
+        cases.append(
+            {
+                "name": name,
+                "params": dataclasses.asdict(params),
+                "nights": [
+                    {"date": n.date.isoformat(), "rmssd_millis": n.rmssd_millis} for n in nights
+                ],
+                "expected": expected,
+            }
+        )
+    return {
+        "description": "Personal RMSSD baseline, see docs/spec/personal-baseline.md",
+        "spec_version": 1,
+        "generated_by": GENERATED_BY,
+        "relative_tolerance": 1e-9,
+        "cases": cases,
+    }
+
+
 # Files ----------------------------------------------------------------------------------------
 
 GOLDEN_FILES: dict[str, Callable[[], dict[str, Any]]] = {
     "artifact-detection.json": build_artifact_detection_vectors,
     "rmssd.json": build_rmssd_vectors,
+    "baseline.json": build_baseline_vectors,
 }
 
 
