@@ -248,7 +248,256 @@
         "232": "TOO_MANY_ARTIFACTS",
         "233": "TOO_MANY_ARTIFACTS"
       },
-      "returned_count": 28
+      "returned_count": 28,
+      "quality_signals": {
+        "quality_agreement": {
+          "pre_registered_limits": [
+            0.5,
+            2.0
+          ],
+          "returned": {
+            "primary": {
+              "bad_records": [
+                "105",
+                "108",
+                "109",
+                "118",
+                "207",
+                "209",
+                "213",
+                "220",
+                "231"
+              ],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 9,
+                "good_flagged": 0,
+                "good_total": 19,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 4,
+                "bad_total": 9,
+                "good_flagged": 0,
+                "good_total": 19,
+                "flagged": [
+                  "118",
+                  "209",
+                  "213",
+                  "220"
+                ],
+                "threshold_range": [
+                  1.229957520689959,
+                  1.2879980777897313
+                ]
+              }
+            },
+            "strict": {
+              "bad_records": [
+                "105",
+                "108",
+                "109",
+                "118",
+                "209",
+                "213",
+                "220",
+                "231"
+              ],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 8,
+                "good_flagged": 0,
+                "good_total": 20,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 4,
+                "bad_total": 8,
+                "good_flagged": 0,
+                "good_total": 20,
+                "flagged": [
+                  "118",
+                  "209",
+                  "213",
+                  "220"
+                ],
+                "threshold_range": [
+                  1.229957520689959,
+                  1.2879980777897313
+                ]
+              }
+            }
+          },
+          "withheld_flagged_by_pre_registered_rule": [
+            "106",
+            "119",
+            "200",
+            "208",
+            "228",
+            "233"
+          ],
+          "withheld_count": 9
+        },
+        "quality_tail_weight": {
+          "pre_registered_limits": [
+            null,
+            2.0
+          ],
+          "returned": {
+            "primary": {
+              "bad_records": [
+                "105",
+                "108",
+                "109",
+                "118",
+                "207",
+                "209",
+                "213",
+                "220",
+                "231"
+              ],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 9,
+                "good_flagged": 0,
+                "good_total": 19,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 3,
+                "bad_total": 9,
+                "good_flagged": 0,
+                "good_total": 19,
+                "flagged": [
+                  "118",
+                  "209",
+                  "213"
+                ],
+                "threshold_range": [
+                  1.248587587118668,
+                  1.3996326576610851
+                ]
+              }
+            },
+            "strict": {
+              "bad_records": [
+                "105",
+                "108",
+                "109",
+                "118",
+                "209",
+                "213",
+                "220",
+                "231"
+              ],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 8,
+                "good_flagged": 0,
+                "good_total": 20,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 3,
+                "bad_total": 8,
+                "good_flagged": 0,
+                "good_total": 20,
+                "flagged": [
+                  "118",
+                  "209",
+                  "213"
+                ],
+                "threshold_range": [
+                  1.248587587118668,
+                  1.3996326576610851
+                ]
+              }
+            }
+          },
+          "withheld_flagged_by_pre_registered_rule": [
+            "233"
+          ],
+          "withheld_count": 9
+        },
+        "quality_irregularity": {
+          "pre_registered_limits": [
+            null,
+            0.1
+          ],
+          "returned": {
+            "primary": {
+              "bad_records": [
+                "105",
+                "108",
+                "109",
+                "118",
+                "207",
+                "209",
+                "213",
+                "220",
+                "231"
+              ],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 9,
+                "good_flagged": 0,
+                "good_total": 19,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 9,
+                "good_flagged": 0,
+                "good_total": 19,
+                "flagged": [],
+                "threshold_range": [
+                  1.0859976798143853,
+                  1.0893621917808218
+                ]
+              }
+            },
+            "strict": {
+              "bad_records": [
+                "105",
+                "108",
+                "109",
+                "118",
+                "209",
+                "213",
+                "220",
+                "231"
+              ],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 8,
+                "good_flagged": 0,
+                "good_total": 20,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 8,
+                "good_flagged": 0,
+                "good_total": 20,
+                "flagged": [],
+                "threshold_range": [
+                  1.0859976798143853,
+                  1.0893621917808218
+                ]
+              }
+            }
+          },
+          "withheld_flagged_by_pre_registered_rule": [
+            "106",
+            "119",
+            "200",
+            "208",
+            "228",
+            "233"
+          ],
+          "withheld_count": 9
+        }
+      }
     },
     "atrial_fibrillation": {
       "records": [
@@ -377,7 +626,158 @@
         "221": "TOO_MANY_ARTIFACTS",
         "222": "TOO_MANY_ARTIFACTS"
       },
-      "returned_count": 0
+      "returned_count": 0,
+      "quality_signals": {
+        "quality_agreement": {
+          "pre_registered_limits": [
+            0.5,
+            2.0
+          ],
+          "returned": {
+            "primary": {
+              "bad_records": [],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": [],
+                "threshold_range": null
+              }
+            },
+            "strict": {
+              "bad_records": [],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": [],
+                "threshold_range": null
+              }
+            }
+          },
+          "withheld_flagged_by_pre_registered_rule": [
+            "201",
+            "203",
+            "221"
+          ],
+          "withheld_count": 7
+        },
+        "quality_tail_weight": {
+          "pre_registered_limits": [
+            null,
+            2.0
+          ],
+          "returned": {
+            "primary": {
+              "bad_records": [],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": [],
+                "threshold_range": null
+              }
+            },
+            "strict": {
+              "bad_records": [],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": [],
+                "threshold_range": null
+              }
+            }
+          },
+          "withheld_flagged_by_pre_registered_rule": [],
+          "withheld_count": 7
+        },
+        "quality_irregularity": {
+          "pre_registered_limits": [
+            null,
+            0.1
+          ],
+          "returned": {
+            "primary": {
+              "bad_records": [],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": [],
+                "threshold_range": null
+              }
+            },
+            "strict": {
+              "bad_records": [],
+              "pre_registered": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": []
+              },
+              "leave_one_record_out": {
+                "bad_flagged": 0,
+                "bad_total": 0,
+                "good_flagged": 0,
+                "good_total": 0,
+                "flagged": [],
+                "threshold_range": null
+              }
+            }
+          },
+          "withheld_flagged_by_pre_registered_rule": [
+            "201",
+            "203",
+            "210",
+            "219",
+            "221",
+            "222"
+          ],
+          "withheld_count": 7
+        }
+      }
     }
   }
 }
