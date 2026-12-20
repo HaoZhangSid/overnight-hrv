@@ -47,6 +47,7 @@ def test_worked_example_from_the_spec() -> None:
     ]
     assert result[5] == StatusExplanation(
         date(2027, 3, 6),
+        Status.WITHIN_NORMAL,
         Reason.BASELINE_MOVED,
         compared_with_date=date(2027, 3, 5),
         previous_status=Status.BELOW_NORMAL,
@@ -100,6 +101,7 @@ def test_same_status_as_the_previous_comparable_night_is_unchanged() -> None:
 
     assert tonight == StatusExplanation(
         date(2027, 3, 6),
+        Status.WITHIN_NORMAL,
         Reason.UNCHANGED,
         compared_with_date=date(2027, 3, 5),
         previous_status=Status.WITHIN_NORMAL,
@@ -129,6 +131,7 @@ def test_value_against_the_old_range_on_the_far_side_is_value_and_baseline_moved
 
     assert result[-1] == StatusExplanation(
         date(2027, 3, 6),
+        Status.ABOVE_NORMAL,
         Reason.VALUE_AND_BASELINE_MOVED,
         compared_with_date=date(2027, 3, 5),
         previous_status=Status.BELOW_NORMAL,
@@ -168,6 +171,45 @@ def test_above_to_below_can_be_value_and_baseline_moved() -> None:
     assert tonight.reason is Reason.VALUE_AND_BASELINE_MOVED
     assert tonight.previous_status is Status.ABOVE_NORMAL
     assert tonight.status_on_previous_baseline is Status.WITHIN_NORMAL
+
+
+def night_with_range(
+    day: int, rmssd: float, status: BaselineStatus, lower: float, upper: float
+) -> BaselineAssessment:
+    """A night with a hand-made range, to put a value exactly on an old boundary."""
+    typical = (lower * upper) ** 0.5
+    return BaselineAssessment(
+        date(2027, 3, day), status, rmssd, 7, typical, lower, upper, rmssd / typical - 1
+    )
+
+
+def test_value_on_the_old_lower_boundary_counts_as_within() -> None:
+    previous = night_with_range(5, 45.0, Status.WITHIN_NORMAL, 40.0, 50.0)
+    tonight = night_with_range(6, 40.0, Status.BELOW_NORMAL, 42.0, 52.0)
+
+    explanation = explain_status_changes([previous, tonight])[1]
+
+    assert explanation.reason is Reason.BASELINE_MOVED
+    assert explanation.status_on_previous_baseline is Status.WITHIN_NORMAL
+
+
+def test_value_on_the_old_upper_boundary_counts_as_within() -> None:
+    previous = night_with_range(5, 45.0, Status.WITHIN_NORMAL, 40.0, 50.0)
+    tonight = night_with_range(6, 50.0, Status.ABOVE_NORMAL, 38.0, 48.0)
+
+    explanation = explain_status_changes([previous, tonight])[1]
+
+    assert explanation.reason is Reason.BASELINE_MOVED
+    assert explanation.status_on_previous_baseline is Status.WITHIN_NORMAL
+
+
+def test_every_explanation_carries_the_night_status() -> None:
+    nights = [NightlyRmssd(START + timedelta(days=i), v) for i, v in enumerate((*LEARNING, 35))]
+    assessments = assess_baseline(nights, FOUR)
+
+    explanations = explain_status_changes(assessments)
+
+    assert [e.status for e in explanations] == [a.status for a in assessments]
 
 
 def test_narrower_normal_range_can_change_the_reason() -> None:
