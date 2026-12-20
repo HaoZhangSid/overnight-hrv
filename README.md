@@ -1,7 +1,7 @@
 # overnight-hrv
 
-Overnight heart rate variability (HRV) analysis: from published physiology to a production-quality
-Java library, verified against a Python reference implementation.
+Overnight heart rate variability (HRV) analysis: from published physiology to a tested Java library,
+verified against a Python reference implementation.
 
 > Work in progress. This project is not affiliated with Garmin or Firstbeat. All algorithms are
 > implemented from public scientific literature.
@@ -13,7 +13,7 @@ into one answer: **was last night normal for this person?**
 
 ```
 RR intervals ──► artifact detection ──► overnight RMSSD ──► personal baseline
-                 drop missed/extra       one HRV value,      below / within / above
+                 label missed/extra      one HRV value,      below / within / above
                  beats and noise         or "not enough      your own normal range
                                          good data"
 ```
@@ -52,7 +52,8 @@ This exact code runs in [`PipelineExampleTest`](java/src/test/java/io/github/ove
   implemented in Java 17 (immutable types, builders, no nulls, fail-fast validation).
 - **Golden test vectors.** The Python reference writes inputs and expected outputs to
   [`golden/`](golden/); the Java tests must reproduce them. Deliberately breaking an algorithm
-  makes these tests fail, which confirms they test something.
+  (for example, using the population instead of the sample standard deviation) makes most golden
+  cases fail, which confirms they test something.
 - **CI** builds on Java 17, 21 and 25 with formatting, Javadoc and lint checks as errors.
 
 | Step               | Spec | Python | Java |
@@ -67,10 +68,12 @@ I built this project with [Claude Code](https://claude.com/claude-code), an AI c
 and want to be transparent about the split of work.
 
 - **AI wrote most of the code**, the specs and the tests, in small steps that each ended in a
-  commit.
+  commit. The first phase (everything up to this README) was generated in one AI-assisted session
+  on 20 December 2026, faster than I could review it. I am reviewing it line by line, and my
+  findings land as separate commits.
 - **I set the direction and the constraints:** which problem to solve, the Java version, the clean
-  code and API design standards, and the rule that nothing is committed until it has been explained
-  to me and I understand it.
+  code and API design standards, and the rule that work only counts as done once I understand
+  every line of it.
 - **Correctness does not rest on trusting the AI.** Each algorithm is pinned down three ways: a
   written spec with a hand-checkable worked example, a second implementation in another language
   that must reproduce the golden vectors, and a deliberate-bug check showing that the tests fail
@@ -102,3 +105,7 @@ These checks caught real AI mistakes, for example:
 cd java && ./gradlew build          # compile, format check, Javadoc, tests
 cd reference && pip install -e ".[dev]" && pytest
 ```
+
+## License
+
+[Apache License 2.0](LICENSE)
