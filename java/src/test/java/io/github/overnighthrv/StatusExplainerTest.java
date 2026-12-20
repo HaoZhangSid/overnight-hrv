@@ -20,6 +20,7 @@ class StatusExplainerTest {
   private static final LocalDate START = LocalDate.of(2027, 3, 1);
   private static final BaselineAnalyzer FOUR =
       BaselineAnalyzer.builder().minBaselineNights(4).build();
+  private static final StatusExplainer EXPLAINER = StatusExplainer.withDefaults();
 
   /** The spec's first four nights: they give 5 March a range of 40.59 - 57.26 ms. */
   private static final Double[] LEARNING = {50.0, 40.0, 45.0, 60.0};
@@ -41,7 +42,7 @@ class StatusExplainerTest {
   private static List<StatusExplanation> afterLearning(BaselineAnalyzer analyzer, Double... rmssd) {
     List<NightlyRmssd> history = nights(START, LEARNING);
     history.addAll(nights(START.plusDays(LEARNING.length), rmssd));
-    return StatusExplainer.explain(analyzer.assess(history));
+    return EXPLAINER.explain(analyzer.assess(history));
   }
 
   private static List<StatusExplanation> afterLearning(Double... rmssd) {
@@ -59,12 +60,14 @@ class StatusExplainerTest {
 
   private static StatusExplanation compared(
       int day,
+      BaselineStatus status,
       ExplanationReason reason,
       int comparedWithDay,
       BaselineStatus previousStatus,
       Optional<BaselineStatus> statusOnPreviousBaseline) {
     return new StatusExplanation(
         LocalDate.of(2027, 3, day),
+        status,
         reason,
         Optional.of(LocalDate.of(2027, 3, comparedWithDay)),
         Optional.of(previousStatus),
@@ -88,6 +91,7 @@ class StatusExplainerTest {
     assertEquals(
         compared(
             6,
+            BaselineStatus.WITHIN_NORMAL,
             ExplanationReason.BASELINE_MOVED,
             5,
             BaselineStatus.BELOW_NORMAL,
@@ -96,6 +100,7 @@ class StatusExplainerTest {
     assertEquals(
         compared(
             8,
+            BaselineStatus.BELOW_NORMAL,
             ExplanationReason.VALUE_MOVED,
             6,
             BaselineStatus.WITHIN_NORMAL,
@@ -104,6 +109,7 @@ class StatusExplainerTest {
     assertEquals(
         compared(
             9,
+            BaselineStatus.WITHIN_NORMAL,
             ExplanationReason.VALUE_MOVED,
             8,
             BaselineStatus.BELOW_NORMAL,
@@ -122,7 +128,7 @@ class StatusExplainerTest {
     @Test
     void allNightsUnmeasuredAreNotMeasured() {
       List<StatusExplanation> result =
-          StatusExplainer.explain(FOUR.assess(nights(START, null, null, null)));
+          EXPLAINER.explain(FOUR.assess(nights(START, null, null, null)));
 
       assertEquals(Collections.nCopies(3, ExplanationReason.NOT_MEASURED), reasons(result));
     }
@@ -130,7 +136,7 @@ class StatusExplainerTest {
     @Test
     void nightBeforeTheBaselineIsEstablishedIsStillLearning() {
       List<StatusExplanation> result =
-          StatusExplainer.explain(FOUR.assess(nights(START, 50.0, 40.0, 45.0)));
+          EXPLAINER.explain(FOUR.assess(nights(START, 50.0, 40.0, 45.0)));
 
       assertEquals(Collections.nCopies(3, ExplanationReason.STILL_LEARNING), reasons(result));
     }
@@ -144,7 +150,12 @@ class StatusExplainerTest {
     void sameStatusAsThePreviousComparableNightIsUnchanged() {
       assertEquals(
           compared(
-              6, ExplanationReason.UNCHANGED, 5, BaselineStatus.WITHIN_NORMAL, Optional.empty()),
+              6,
+              BaselineStatus.WITHIN_NORMAL,
+              ExplanationReason.UNCHANGED,
+              5,
+              BaselineStatus.WITHIN_NORMAL,
+              Optional.empty()),
           lastAfterLearning(48.0, 49.0));
     }
 
@@ -173,6 +184,7 @@ class StatusExplainerTest {
       assertEquals(
           compared(
               6,
+              BaselineStatus.ABOVE_NORMAL,
               ExplanationReason.VALUE_AND_BASELINE_MOVED,
               5,
               BaselineStatus.BELOW_NORMAL,
@@ -189,6 +201,38 @@ class StatusExplainerTest {
       assertEquals(ExplanationReason.VALUE_AND_BASELINE_MOVED, tonight.reason());
       assertEquals(Optional.of(BaselineStatus.BELOW_NORMAL), tonight.previousStatus());
       assertEquals(Optional.of(BaselineStatus.ABOVE_NORMAL), tonight.statusOnPreviousBaseline());
+    }
+
+    /** A night with a hand-made range, to put tonight's value exactly on an old boundary. */
+    private BaselineAssessment night(
+        int day, double rmssd, BaselineStatus status, double lower, double upper) {
+      NormalRange range = new NormalRange(Math.sqrt(lower * upper), lower, upper);
+      return new BaselineAssessment(
+          NightlyRmssd.measured(LocalDate.of(2027, 3, day), rmssd), status, 7, Optional.of(range));
+    }
+
+    @Test
+    void valueOnTheOldLowerBoundaryCountsAsWithin() {
+      BaselineAssessment previous = night(5, 45.0, BaselineStatus.WITHIN_NORMAL, 40.0, 50.0);
+      BaselineAssessment tonight = night(6, 40.0, BaselineStatus.BELOW_NORMAL, 42.0, 52.0);
+
+      StatusExplanation explanation = EXPLAINER.explain(List.of(previous, tonight)).get(1);
+
+      assertEquals(ExplanationReason.BASELINE_MOVED, explanation.reason());
+      assertEquals(
+          Optional.of(BaselineStatus.WITHIN_NORMAL), explanation.statusOnPreviousBaseline());
+    }
+
+    @Test
+    void valueOnTheOldUpperBoundaryCountsAsWithin() {
+      BaselineAssessment previous = night(5, 45.0, BaselineStatus.WITHIN_NORMAL, 40.0, 50.0);
+      BaselineAssessment tonight = night(6, 50.0, BaselineStatus.ABOVE_NORMAL, 38.0, 48.0);
+
+      StatusExplanation explanation = EXPLAINER.explain(List.of(previous, tonight)).get(1);
+
+      assertEquals(ExplanationReason.BASELINE_MOVED, explanation.reason());
+      assertEquals(
+          Optional.of(BaselineStatus.WITHIN_NORMAL), explanation.statusOnPreviousBaseline());
     }
 
     @Test
@@ -218,7 +262,7 @@ class StatusExplainerTest {
     private List<StatusExplanation> afterLongGap(Double... rmssdAfterGap) {
       List<NightlyRmssd> history = nights(START, 50.0, 40.0, 45.0, 60.0, 35.0);
       history.addAll(nights(START.plusDays(30), rmssdAfterGap));
-      return StatusExplainer.explain(FOUR.assess(history));
+      return EXPLAINER.explain(FOUR.assess(history));
     }
 
     @Test
@@ -278,7 +322,7 @@ class StatusExplainerTest {
 
     @Test
     void emptyInputGivesNoExplanations() {
-      assertEquals(List.of(), StatusExplainer.explain(List.of()));
+      assertEquals(List.of(), EXPLAINER.explain(List.of()));
     }
 
     @Test
@@ -287,14 +331,146 @@ class StatusExplainerTest {
 
       assertThrows(UnsupportedOperationException.class, () -> result.remove(0));
     }
+  }
+
+  @Nested
+  class ExplanationInvariants {
+
+    private final LocalDate tonight = LocalDate.of(2027, 3, 6);
+    private final Optional<LocalDate> yesterday = Optional.of(LocalDate.of(2027, 3, 5));
+    private final Optional<BaselineStatus> within = Optional.of(BaselineStatus.WITHIN_NORMAL);
+    private final Optional<BaselineStatus> below = Optional.of(BaselineStatus.BELOW_NORMAL);
+    private final Optional<BaselineStatus> above = Optional.of(BaselineStatus.ABOVE_NORMAL);
 
     @Test
-    void explanationRejectsNullFields() {
+    void rejectsNullFields() {
       assertThrows(
           NullPointerException.class,
           () ->
               new StatusExplanation(
-                  START, null, Optional.empty(), Optional.empty(), Optional.empty()));
+                  tonight,
+                  BaselineStatus.WITHIN_NORMAL,
+                  null,
+                  Optional.empty(),
+                  Optional.empty(),
+                  Optional.empty()));
+    }
+
+    @Test
+    void uncomparedReasonRejectsAComparedNight() {
+      IllegalArgumentException thrown =
+          assertThrows(
+              IllegalArgumentException.class,
+              () ->
+                  new StatusExplanation(
+                      tonight,
+                      BaselineStatus.NO_MEASUREMENT,
+                      ExplanationReason.NOT_MEASURED,
+                      yesterday,
+                      Optional.empty(),
+                      Optional.empty()));
+      assertEquals("comparedWithDate must be empty for NOT_MEASURED", thrown.getMessage());
+    }
+
+    @Test
+    void comparedReasonNeedsThePreviousStatus() {
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              new StatusExplanation(
+                  tonight,
+                  BaselineStatus.WITHIN_NORMAL,
+                  ExplanationReason.UNCHANGED,
+                  yesterday,
+                  Optional.empty(),
+                  Optional.empty()));
+    }
+
+    @Test
+    void unchangedRejectsAStatusOnThePreviousBaseline() {
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              new StatusExplanation(
+                  tonight,
+                  BaselineStatus.WITHIN_NORMAL,
+                  ExplanationReason.UNCHANGED,
+                  yesterday,
+                  within,
+                  within));
+    }
+
+    @Test
+    void movedReasonNeedsAStatusOnThePreviousBaseline() {
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              new StatusExplanation(
+                  tonight,
+                  BaselineStatus.WITHIN_NORMAL,
+                  ExplanationReason.VALUE_AND_BASELINE_MOVED,
+                  yesterday,
+                  below,
+                  Optional.empty()));
+    }
+
+    @Test
+    void unchangedNeedsTheSameStatus() {
+      IllegalArgumentException thrown =
+          assertThrows(
+              IllegalArgumentException.class,
+              () ->
+                  new StatusExplanation(
+                      tonight,
+                      BaselineStatus.WITHIN_NORMAL,
+                      ExplanationReason.UNCHANGED,
+                      yesterday,
+                      below,
+                      Optional.empty()));
+      assertEquals(
+          "previousStatus (BELOW_NORMAL) must equal status (WITHIN_NORMAL)", thrown.getMessage());
+    }
+
+    @Test
+    void valueMovedNeedsTonightsStatusOnTheOldRange() {
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              new StatusExplanation(
+                  tonight,
+                  BaselineStatus.WITHIN_NORMAL,
+                  ExplanationReason.VALUE_MOVED,
+                  yesterday,
+                  below,
+                  above));
+    }
+
+    @Test
+    void baselineMovedNeedsThePreviousStatusOnTheOldRange() {
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              new StatusExplanation(
+                  tonight,
+                  BaselineStatus.WITHIN_NORMAL,
+                  ExplanationReason.BASELINE_MOVED,
+                  yesterday,
+                  below,
+                  above));
+    }
+
+    @Test
+    void acceptsAConsistentExplanation() {
+      StatusExplanation explanation =
+          new StatusExplanation(
+              tonight,
+              BaselineStatus.WITHIN_NORMAL,
+              ExplanationReason.VALUE_AND_BASELINE_MOVED,
+              yesterday,
+              below,
+              above);
+
+      assertEquals(ExplanationReason.VALUE_AND_BASELINE_MOVED, explanation.reason());
     }
   }
 
@@ -307,7 +483,7 @@ class StatusExplainerTest {
       List<BaselineAssessment> swapped = List.of(assessments.get(1), assessments.get(0));
 
       IllegalArgumentException thrown =
-          assertThrows(IllegalArgumentException.class, () -> StatusExplainer.explain(swapped));
+          assertThrows(IllegalArgumentException.class, () -> EXPLAINER.explain(swapped));
       assertTrue(thrown.getMessage().contains("strictly increasing"), thrown.getMessage());
     }
 
@@ -315,16 +491,15 @@ class StatusExplainerTest {
     void rejectsDuplicateDates() {
       BaselineAssessment night = FOUR.assess(nights(START, 50.0)).get(0);
 
-      assertThrows(
-          IllegalArgumentException.class, () -> StatusExplainer.explain(List.of(night, night)));
+      assertThrows(IllegalArgumentException.class, () -> EXPLAINER.explain(List.of(night, night)));
     }
 
     @Test
     void rejectsNullInput() {
-      assertThrows(NullPointerException.class, () -> StatusExplainer.explain(null));
+      assertThrows(NullPointerException.class, () -> EXPLAINER.explain(null));
       assertThrows(
           NullPointerException.class,
-          () -> StatusExplainer.explain(Arrays.asList((BaselineAssessment) null)));
+          () -> EXPLAINER.explain(Arrays.asList((BaselineAssessment) null)));
     }
   }
 }

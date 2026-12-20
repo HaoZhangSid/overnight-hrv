@@ -33,5 +33,15 @@ public enum ExplanationReason {
   BASELINE_MOVED,
 
   /** Neither the value nor the range alone explains the new status; both moved. */
-  VALUE_AND_BASELINE_MOVED
+  VALUE_AND_BASELINE_MOVED;
+
+  /** Whether tonight was compared with a previous comparable night. */
+  boolean isCompared() {
+    return this == UNCHANGED || isMoved();
+  }
+
+  /** Whether the status changed, so tonight's value was also judged against the old range. */
+  boolean isMoved() {
+    return this == VALUE_MOVED || this == BASELINE_MOVED || this == VALUE_AND_BASELINE_MOVED;
+  }
 }

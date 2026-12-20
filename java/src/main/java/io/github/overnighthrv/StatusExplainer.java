@@ -18,18 +18,34 @@ import java.util.Optional;
  *
  * <pre>{@code
  * List<BaselineAssessment> assessments = BaselineAnalyzer.withDefaults().assess(nights);
- * List<StatusExplanation> explanations = StatusExplainer.explain(assessments);
- * StatusExplanation tonight = explanations.get(explanations.size() - 1);
- * if (tonight.reason() == ExplanationReason.BASELINE_MOVED) {
- *   say("Your value is similar, but your normal range has moved.");
+ * List<StatusExplanation> explanations = StatusExplainer.withDefaults().explain(assessments);
+ * if (!explanations.isEmpty()) {
+ *   StatusExplanation tonight = explanations.get(explanations.size() - 1);
+ *   if (tonight.reason() == ExplanationReason.BASELINE_MOVED) {
+ *     say("Your value would have been " + tonight.statusOnPreviousBaseline().get()
+ *         + " on your previous range; the range moved.");
+ *   }
  * }
  * }</pre>
+ *
+ * <p>Instances are immutable and thread-safe.
  *
  * @since 0.9.0
  */
 public final class StatusExplainer {
 
+  private static final StatusExplainer DEFAULTS = new StatusExplainer();
+
   private StatusExplainer() {}
+
+  /**
+   * Returns the explainer. The explanation has no parameters yet, so this is the only instance.
+   *
+   * @return the default explainer
+   */
+  public static StatusExplainer withDefaults() {
+    return DEFAULTS;
+  }
 
   /**
    * Explains every assessment.
@@ -40,13 +56,13 @@ public final class StatusExplainer {
    * @throws NullPointerException if {@code assessments} or any of its elements is {@code null}
    * @throws IllegalArgumentException if the dates are not strictly increasing
    */
-  public static List<StatusExplanation> explain(List<BaselineAssessment> assessments) {
+  public List<StatusExplanation> explain(List<BaselineAssessment> assessments) {
     List<BaselineAssessment> input = List.copyOf(assessments); // also rejects null elements
     requireStrictlyIncreasingDates(input);
     List<StatusExplanation> explanations = new ArrayList<>(input.size());
     Optional<BaselineAssessment> previousComparable = Optional.empty();
     for (BaselineAssessment tonight : input) {
-      explanations.add(explain(tonight, previousComparable));
+      explanations.add(explainNight(tonight, previousComparable));
       if (tonight.status() == BaselineStatus.BASELINE_LEARNING) {
         previousComparable = Optional.empty(); // the baseline is learned again, so start over
       } else if (isComparable(tonight.status())) {
@@ -56,7 +72,7 @@ public final class StatusExplainer {
     return List.copyOf(explanations);
   }
 
-  private static StatusExplanation explain(
+  private static StatusExplanation explainNight(
       BaselineAssessment tonight, Optional<BaselineAssessment> previousComparable) {
     if (tonight.status() == BaselineStatus.NO_MEASUREMENT) {
       return notCompared(tonight, ExplanationReason.NOT_MEASURED);
@@ -87,7 +103,10 @@ public final class StatusExplainer {
 
   /**
    * Classifies tonight's value against the previous night's published range, in log space and with
-   * the same rule as {@link BaselineAnalyzer}: the boundaries count as within.
+   * the same rule as {@link BaselineAnalyzer}: the boundaries count as within. The range is
+   * published in milliseconds, so its logarithm is taken again; the spec's numerical
+   * reproducibility section explains why that round trip cannot change a golden result (cases keep
+   * 1e-9 clear of boundaries).
    */
   private static BaselineStatus statusOnRangeOf(
       BaselineAssessment previous, BaselineAssessment tonight) {
@@ -112,7 +131,12 @@ public final class StatusExplainer {
   private static StatusExplanation notCompared(
       BaselineAssessment tonight, ExplanationReason reason) {
     return new StatusExplanation(
-        tonight.date(), reason, Optional.empty(), Optional.empty(), Optional.empty());
+        tonight.date(),
+        tonight.status(),
+        reason,
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty());
   }
 
   private static StatusExplanation compared(
@@ -122,6 +146,7 @@ public final class StatusExplainer {
       Optional<BaselineStatus> statusOnPreviousBaseline) {
     return new StatusExplanation(
         tonight.date(),
+        tonight.status(),
         reason,
         Optional.of(previous.date()),
         Optional.of(previous.status()),
