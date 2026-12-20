@@ -1,7 +1,7 @@
 # Algorithm specification: status explanation
 
 - Version: 1
-- Status: specified; reference implemented in Python; Java pending
+- Status: specified; reference implemented in Python and Java
 
 ## Purpose
 

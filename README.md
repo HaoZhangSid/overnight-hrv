@@ -61,6 +61,7 @@ This exact code runs in [`PipelineExampleTest`](java/src/test/java/io/github/ove
 | Artifact detection |  ✅  |   ✅   |  ✅  |
 | Overnight RMSSD    |  ✅  |   ✅   |  ✅  |
 | Personal baseline  |  ✅  |   ✅   |  ✅  |
+| Status explanation |  ✅  |   ✅   |  ✅  |
 
 ## How I used AI tools
 
