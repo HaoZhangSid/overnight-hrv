@@ -8,43 +8,76 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  java:
-    name: Java library (tests on Java ${{ matrix.test-java }})
+  java-verify:
+    name: Java library (build and checks on Java 17)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # Compiled for Java 17; tested on every current LTS release.
-        test-java: [17, 21, 25]
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: java
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build, check formatting, Javadoc and run tests
+        run: >-
+          ./gradlew build --console=plain
+          -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64
+          -Porg.gradle.java.installations.auto-download=false
+
+  java-test:
+    name: Java library (tests on Java ${{ matrix.test-java }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Compiled for Java 17; tests also run on the newer LTS releases.
+        test-java: [21, 25]
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: |
-            ${{ matrix.test-java }}
             17
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Build, check formatting, Javadoc and run tests
-        run: ./gradlew build -PtestJavaVersion=${{ matrix.test-java }} --console=plain
+            ${{ matrix.test-java }}
+      - uses: gradle/actions/setup-gradle@v6
+      # Only the JDKs installed above may be used, so a passing run proves which versions were tested.
+      - name: Run tests
+        run: >-
+          ./gradlew test --console=plain
+          -PtestJavaVersion=${{ matrix.test-java }}
+          -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_${{ matrix.test-java }}_X64
+          -Porg.gradle.java.installations.auto-download=false
 
   python:
     name: Python reference
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: reference
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: reference/constraints.txt
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" -c constraints.txt
       - name: Lint
         run: |
           ruff format --check .
