@@ -7,8 +7,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -58,5 +60,28 @@ final class GoldenVectors {
         .relativeThreshold(params.get("relative_threshold").asDouble())
         .windowRadius(params.get("window_radius").asInt())
         .build();
+  }
+
+  static BaselineAnalyzer baselineAnalyzer(JsonNode params) {
+    return BaselineAnalyzer.builder()
+        .windowDays(params.get("window_days").asInt())
+        .minBaselineNights(params.get("min_baseline_nights").asInt())
+        .normalRangeWidthSd(params.get("normal_range_width_sd").asDouble())
+        .build();
+  }
+
+  static List<NightlyRmssd> nights(JsonNode nights) {
+    List<NightlyRmssd> result = new ArrayList<>();
+    nights.forEach(
+        night ->
+            result.add(
+                new NightlyRmssd(
+                    LocalDate.parse(night.get("date").asText()),
+                    optionalDouble(night.get("rmssd_millis")))));
+    return result;
+  }
+
+  static OptionalDouble optionalDouble(JsonNode value) {
+    return value.isNull() ? OptionalDouble.empty() : OptionalDouble.of(value.asDouble());
   }
 }
