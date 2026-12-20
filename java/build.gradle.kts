@@ -4,8 +4,8 @@ plugins {
     id("com.diffplug.spotless") version "8.12.0"
 }
 
-group = "io.github.overnighthrv"
-version = "0.1.0-SNAPSHOT"
+group = "io.github.haozhangsid"
+version = "0.9.0-SNAPSHOT"
 
 // A library should target the oldest Java release its consumers still use, so it compiles for
 // Java 17 (LTS). CI also runs the tests on newer LTS releases to prove forward compatibility.
