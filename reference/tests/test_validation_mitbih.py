@@ -130,3 +130,24 @@ def test_cli_requires_a_data_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 
     with pytest.raises(SystemExit):
         main(["--out", str(tmp_path)])
+
+
+def test_quality_signals_are_computed_on_the_ungated_rmssd() -> None:
+    result = evaluate_record(record_with_one_pvc())
+
+    # Raw differences: +-50 seven times, -320, +690, -320. Median -50, MAD 100. Median RR 800.
+    assert result.quality_agreement == pytest.approx(50 / (1.4826 * 100))
+    assert result.quality_irregularity == pytest.approx(1.4826 * 100 / 800)
+    # The kept differences are only +50 and -50, more of them -50: MAD 0, so undefined.
+    assert result.quality_tail_weight is None
+
+
+def test_summary_counts_flags_by_quality_signal() -> None:
+    summary = build_summary([evaluate_record(record_with_one_pvc("100"))])
+
+    signals = summary["groups"]["main"]["quality_signals"]
+    assert set(signals) == {"quality_agreement", "quality_tail_weight", "quality_irregularity"}
+    # The only record is withheld (too few pairs), so no returned value is judged.
+    agreement = signals["quality_agreement"]
+    assert agreement["returned"]["primary"]["pre_registered"]["bad_total"] == 0
+    assert agreement["withheld_count"] == 1
