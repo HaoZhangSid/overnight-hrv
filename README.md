@@ -54,6 +54,10 @@ This exact code runs in [`PipelineExampleTest`](java/src/test/java/io/github/ove
   [`golden/`](golden/); the Java tests must reproduce them. Deliberately breaking an algorithm
   (for example, using the population instead of the sample standard deviation) makes most golden
   cases fail, which confirms they test something.
+- **Checked on real annotated heartbeats.** On the MIT-BIH Arrhythmia Database the detector cuts
+  the median RMSSD error from about 100 % to about 10 %, but its quality gate cannot see the beats
+  it misses: 9 of 28 returned values were more than 25 % off ([report](docs/validation/mit-bih.md);
+  an engineering check, not a clinical validation).
 - **CI** builds on Java 17, 21 and 25 with formatting, Javadoc and lint checks as errors.
 
 | Step               | Spec | Python | Java |
