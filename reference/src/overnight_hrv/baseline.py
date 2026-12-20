@@ -66,8 +66,14 @@ class BaselineAssessment:
     relative_deviation: float | None
 
 
+# LogBaseline, classify and require_strictly_increasing_dates are shared with the status
+# explanation step in this package, so they have no leading underscore. They are not exported.
+
+
 @dataclass(frozen=True)
-class _LogBaseline:
+class LogBaseline:
+    """A baseline in ln(RMSSD): its mean and the normal range boundaries."""
+
     mean: float
     lower: float
     upper: float
@@ -78,7 +84,7 @@ def assess_baseline(
 ) -> list[BaselineAssessment]:
     """Assess every night against the baseline built from the nights before it."""
     params = params or BaselineParams()
-    _require_strictly_increasing_dates(nights)
+    require_strictly_increasing_dates(nights)
     return [_assess(night, nights[:index], params) for index, night in enumerate(nights)]
 
 
@@ -103,7 +109,7 @@ def _assess(
     elif baseline is None:
         status = BaselineStatus.BASELINE_LEARNING
     else:
-        status = _compare(math.log(rmssd), baseline)
+        status = classify(math.log(rmssd), baseline)
 
     if baseline is None:
         typical = lower = upper = None
@@ -125,14 +131,15 @@ def _assess(
     )
 
 
-def _log_baseline(logs: list[float], width_sd: float) -> _LogBaseline:
+def _log_baseline(logs: list[float], width_sd: float) -> LogBaseline:
     values = np.array(logs)
     mean = float(np.mean(values))
     sd = float(np.std(values, ddof=1))
-    return _LogBaseline(mean=mean, lower=mean - width_sd * sd, upper=mean + width_sd * sd)
+    return LogBaseline(mean=mean, lower=mean - width_sd * sd, upper=mean + width_sd * sd)
 
 
-def _compare(log_rmssd: float, baseline: _LogBaseline) -> BaselineStatus:
+def classify(log_rmssd: float, baseline: LogBaseline) -> BaselineStatus:
+    """Compare tonight's ln(RMSSD) with the normal range; the boundaries count as within."""
     if log_rmssd < baseline.lower:
         return BaselineStatus.BELOW_NORMAL
     if log_rmssd > baseline.upper:
@@ -140,7 +147,10 @@ def _compare(log_rmssd: float, baseline: _LogBaseline) -> BaselineStatus:
     return BaselineStatus.WITHIN_NORMAL
 
 
-def _require_strictly_increasing_dates(nights: Sequence[NightlyRmssd]) -> None:
+def require_strictly_increasing_dates(
+    nights: Sequence[NightlyRmssd] | Sequence[BaselineAssessment],
+) -> None:
+    """Raise ValueError unless every night's date is later than the one before it."""
     for previous, current in zip(nights, nights[1:], strict=False):
         if current.date <= previous.date:
             raise ValueError(
