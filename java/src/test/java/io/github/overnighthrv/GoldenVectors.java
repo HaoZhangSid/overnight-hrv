@@ -34,6 +34,9 @@ final class GoldenVectors {
     }
     JsonNode vectors = new ObjectMapper().readTree(Path.of(goldenDir, fileName).toFile());
     assertEquals(supportedSpecVersion, vectors.get("spec_version").asInt(), "spec version");
+    if (vectors.get("cases").isEmpty()) {
+      fail(fileName + " has no cases, so its golden test would check nothing");
+    }
     return vectors;
   }
 
