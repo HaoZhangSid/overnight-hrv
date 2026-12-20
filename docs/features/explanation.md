@@ -48,6 +48,7 @@ needed to tell these cases apart; it just does not say which one happened.
 | ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------- |
 | 2026-12-20 | Closed reason codes, no text; compare with previous comparable night     | [ADR 0003](../adr/0003-closed-reason-codes-for-status-changes.md) |
 | 2026-12-20 | Seven reasons; borderline flag deferred                                  | [spec](../spec/status-explanation.md)                     |
+| 2026-12-20 | A learning night resets the comparison; no maximum-age parameter         | [spec](../spec/status-explanation.md)                     |
 
 ## Retrospective
 

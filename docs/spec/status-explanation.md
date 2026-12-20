@@ -1,7 +1,7 @@
 # Algorithm specification: status explanation
 
 - Version: 1
-- Status: specified; not yet implemented
+- Status: specified; reference implemented in Python; Java pending
 
 ## Purpose
 
@@ -18,18 +18,22 @@ what RR intervals alone can tell.
 ## Input
 
 The assessments produced by the personal baseline step for one sequence of nights, in date order,
-including each night's baseline mean and standard deviation of `ln(rmssd)` when established.
+including each night's normal range (lower and upper boundary) when established.
 
 ## Output
 
 One explanation per assessment:
 
-| Field                      | Meaning                                                                 |
-| -------------------------- | ----------------------------------------------------------------------- |
-| `reason`                   | One reason code from the table below                                    |
-| `comparedWithDate`         | Date of the previous comparable night, for the last four reasons only   |
-| `previousStatus`           | Status of that night, for the last four reasons only                    |
-| `statusOnPreviousBaseline` | Tonight's status against that night's baseline, for the last three only |
+| Field                      | Meaning                                                    |
+| -------------------------- | ---------------------------------------------------------- |
+| `reason`                   | One reason code from the table below                       |
+| `comparedWithDate`         | Date of the previous comparable night; compared reasons    |
+| `previousStatus`           | Status of that night; compared reasons                     |
+| `statusOnPreviousBaseline` | Tonight's status against that night's range; moved reasons |
+
+The **moved reasons** are `VALUE_MOVED`, `BASELINE_MOVED` and `VALUE_AND_BASELINE_MOVED`. The
+**compared reasons** are `UNCHANGED` and the three moved reasons. For any other reason the field
+is empty.
 
 | Reason                     | Meaning                                                         |
 | -------------------------- | --------------------------------------------------------------- |
@@ -45,21 +49,37 @@ A **comparable** night is one whose status is `BELOW_NORMAL`, `WITHIN_NORMAL` or
 
 ## Algorithm
 
-For each night `t`, let `p` be the most recent earlier night in the sequence that is comparable,
-if any. Nights that were not measured or still learning are skipped when looking for `p`, so one
-missed night does not hide a change that happened across it. Decide the reason in this order:
+For each night `t`, let `p` be the previous comparable night: the most recent earlier night in the
+sequence that is comparable, with no `BASELINE_LEARNING` night between it and `t`.
+
+- Nights that were not measured are skipped, so one missed night does not hide a change that
+  happened across it.
+- A learning night starts the comparison over: the baseline had to be learned again, so the
+  first established night after it has no `p` and gets `FIRST_COMPARISON`.
+
+This keeps `p` recent without a new parameter. If `t`'s baseline is established, its window holds
+at least `minBaselineNights` measured nights. Each of them is either comparable, so `p` is no
+older than it, or learning, so `p` was reset after it. Either way `p` lies within `windowDays` of
+`t`.
+
+Decide the reason in this order:
 
 1. `NOT_MEASURED` if `t`'s status is `NO_MEASUREMENT`.
 2. `STILL_LEARNING` if `t`'s status is `BASELINE_LEARNING`.
 3. `FIRST_COMPARISON` if there is no `p`.
 4. `UNCHANGED` if `t` and `p` have the same status.
-5. Otherwise compute the **counterfactual** status `S_cf`: classify `ln(rmssd_t)` against `p`'s
-   baseline (`p`'s mean and standard deviation, with the same rule and parameters as the personal
-   baseline step). Then:
+5. Otherwise compute the **counterfactual** status `S_cf`: classify `ln(rmssd_t)` against
+   `ln(lower_p)` and `ln(upper_p)`, the boundaries of `p`'s published range, with the same rule as
+   the personal baseline step (the boundaries themselves count as within). Then:
    - `VALUE_MOVED` if `S_cf` equals `t`'s status;
    - `BASELINE_MOVED` if `S_cf` equals `p`'s status;
-   - `VALUE_AND_BASELINE_MOVED` otherwise. This needs a jump across the whole range, for example
-     from below to above normal while the counterfactual is within normal.
+   - `VALUE_AND_BASELINE_MOVED` otherwise. Then `S_cf` is the third status: judged against the
+     old range, tonight's value lands on the other side from both statuses. For example, below
+     to within normal while the value is above the old range, or below to above normal while the
+     value is within the old range.
+
+   After step 4 the two statuses differ, so `S_cf` cannot equal both, and the order of the
+   `VALUE_MOVED` and `BASELINE_MOVED` checks does not matter.
 
 The counterfactual answers one fixed question: "would tonight's value alone, judged against the
 old range, give the new status?" Checking the value first is a convention; the other order
@@ -70,7 +90,9 @@ moved, and the specification fixes this order so that all implementations agree.
 
 Reasons must match exactly across implementations. The counterfactual is a second range
 comparison, so the golden test generator extends the existing rule: it refuses any case where
-`ln(rmssd_t)` lies within `1e-9` of a boundary of `t`'s range **or** of `p`'s range.
+`ln(rmssd_t)` lies within `1e-9` of a boundary of `t`'s range **or** of `p`'s range. The
+published boundaries are in milliseconds, so the counterfactual takes their logarithm again; that
+round trip changes at most the last bits and is covered by the same clearance.
 
 ## Worked example
 
@@ -100,6 +122,8 @@ your range, but your range has dropped" instead of "back to normal".
 - A value just inside a boundary and one just outside get different reasons, although the
   difference is noise. A "borderline" flag (distance to the nearest boundary in standard
   deviations) is a candidate for a later version.
+- `UNCHANGED` says nothing about how far apart the two nights are. After unmeasured nights, `p`
+  can be up to `windowDays` before `t`.
 - Only the previous comparable night is considered. Gradual drifts over many nights, where every
   single step is `UNCHANGED`, are not described.
 - `NOT_MEASURED` does not yet say why the night has no value (too few valid pairs, too many

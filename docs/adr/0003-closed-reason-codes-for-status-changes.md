@@ -21,9 +21,11 @@ baseline. The library returns no text.
 
 Three choices inside this decision:
 
-1. **Compare with the previous comparable night**, skipping unmeasured and learning nights, rather
-   than the night immediately before. Otherwise a single missed night would make the next change
-   unexplainable.
+1. **Compare with the previous comparable night**, skipping unmeasured nights, rather than the
+   night immediately before. Otherwise a single missed night would make the next change
+   unexplainable. A learning night starts the comparison over, so the first established night
+   after it is a first comparison. This keeps the compared night within the baseline window
+   without a new parameter.
 2. **Counterfactual with the value first**: tonight's value is judged against the old baseline.
    One fixed order keeps implementations in agreement.
 3. **No causes.** Codes describe how numbers moved, never why the body changed.
