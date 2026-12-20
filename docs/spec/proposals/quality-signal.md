@@ -8,10 +8,14 @@
 - Numbers: copied from `quality_signals` in
   [`summary.json`](../../validation/mit-bih-results/summary.json) and the `quality_*` columns of
   [`results.csv`](../../validation/mit-bih-results/results.csv), one run of the command in the
-  [MIT-BIH report](../../validation/mit-bih.md#how-to-reproduce).
-- **Verdict: promising, not ready to adopt.** The thresholds fixed in advance caught nothing. A
-  threshold tuned with leave-one-record-out on the agreement ratio catches 4 of the 9 bad values
-  without withholding a good one, but on 28 values from a database that is not overnight sleep.
+  [MIT-BIH report](../../validation/mit-bih.md#how-to-reproduce). If the installed
+  `overnight_hrv` package points at another checkout (for example in a git worktree), run it with
+  `PYTHONPATH=src` from `reference/`.
+- **Verdict: worth testing on independent data, not ready to adopt.** The thresholds fixed in
+  advance caught nothing. A threshold tuned with leave-one-record-out on the agreement ratio
+  catches 4 of the 9 bad values without withholding a good one, but on 28 values from a database
+  that is not overnight sleep, and clean but non-stationary nights may push it over the same
+  threshold (see [Limitations](#limitations)).
 
 ## Problem
 
@@ -23,7 +27,12 @@ the RR data itself, so that it can notice what the detector did not.
 
 ## Pre-registered evaluation plan
 
-Kept as committed before the evaluation (commit `752dc82`), apart from this sentence.
+Kept as committed before the evaluation (commit `752dc82`), apart from this paragraph. The only
+evidence of the order is local git history: the commits are minutes apart and nothing was pushed
+before the analysis, so this is the author's statement, with no external timestamp. Not
+pre-registered: the tie-break rule and the one-sided direction (value above threshold) of the
+leave-one-record-out step, and the choice of C1 among the three candidates (see
+[Chosen candidate](#chosen-candidate-c1-agreement-ratio)).
 
 Written down before computing any of the candidates below on the MIT-BIH records. What was already
 known at this point: the per-record errors in the [MIT-BIH report](../../validation/mit-bih.md),
@@ -108,13 +117,19 @@ higher threshold.
 
 ### Before and after, main group, returned values only
 
-With C1 and a threshold in the leave-one-out range (about 1.25), the four flagged records would be
-withheld as well. Median absolute relative error, IQR in brackets:
+With C1 and the limit 1.25 (`SUGGESTED_AGREEMENT_MAX`, taken from the leave-one-out range and so
+found on this data), the four flagged records would be withheld as well. Numbers from
+`agreement_at_suggested_limit` in `summary.json`.
 
-| Reference | Before: returned | Bad among them | After C1: returned | Bad among them | Largest remaining error |
-| --- | --- | ---: | --- | ---: | --- |
-| Primary | 10.2 % (2.3–27.5 %), n = 28 | 9 | 9.2 % (1.5–13.7 %), n = 24 | 5 | 87.8 % (207) |
-| Strict  | 9.6 % (2.1–25.9 %), n = 28 | 8 | 6.8 % (1.5–11.8 %), n = 24 | 4 | 50.9 % (231) |
+| Reference | Bad values returned: before → after | Good values withheld | Largest remaining error |
+| --- | --- | ---: | --- |
+| Primary | 9 of 28 → 5 of 24 | 0 of 19 | 87.8 % (207) |
+| Strict  | 8 of 28 → 4 of 24 | 0 of 20 | 50.9 % (231) |
+
+For completeness, the median absolute relative error (IQR in brackets) goes from 10.2 %
+(2.3–27.5 %) to 9.2 % (1.5–13.7 %) with the primary reference and from 9.6 % (2.1–25.9 %) to
+6.8 % (1.5–11.8 %) with the strict one. This is not an independent improvement: n changes from 28
+to 24 by removing large errors, so the median and upper quartile must drop.
 
 The AF group does not change: all 7 records are already withheld by the normal-ratio gate, and the
 "after" column only adds a withholding reason. Record 202, withheld with a normal ratio of 0.798,
@@ -142,8 +157,10 @@ is not flagged by any candidate at its chosen threshold.
   records and the 6 main records withheld for heavy ectopy, and no returned value. It could give
   the AF records a second, independent reason to be withheld (210 had a normal ratio of 0.798 but
   `I` = 0.186), but on MIT-BIH it changes no outcome.
-- **C2 is weaker than C1.** It uses the detector's pairs, so it inherits some of their blindness,
-  and it catches one record fewer.
+- **C2 is not clearly different from C1.** It catches one record fewer (220), a difference of a
+  single record. On many records `A` equals `T` (109, 111, 220, 230): when the detector removes
+  almost nothing, the MAD of the kept differences is the MAD of all of them. C2 uses the detector's
+  pairs, so it inherits some of their blindness.
 
 ## Chosen candidate: C1, agreement ratio
 
@@ -151,6 +168,9 @@ is not flagged by any candidate at its chosen threshold.
 d_raw = rr[1:] − rr[:-1]               (all successive differences, no labels)
 A     = RMSSD / (1.4826 · median(|d_raw − median(d_raw)|))
 ```
+
+C1 was chosen after seeing the leave-one-record-out results of all three candidates; that choice
+itself was not cross-validated.
 
 Flag (or withhold) when `A` is above a threshold `A_max`. Undefined when the denominator is zero.
 The data suggests `A_max` around 1.25, but that number comes from this data: it is a starting
@@ -178,6 +198,19 @@ values): a sort, or a selection algorithm, in Java.
   records.
 - **Records, not nights.** One value per record. A night with a short ectopic burst could look
   very different from a 30-minute record with ectopy throughout.
+- **Non-stationary sleep can raise `A` without any artifact.** The overnight RMSSD is one value
+  over a whole night, and sleep is not stationary: deep sleep, REM sleep and awakenings have
+  different beat-to-beat variability. Mixing them makes the distribution of successive differences
+  heavy-tailed, and the RMSSD, a quadratic mean, rises more than the median-based scale. Simulated
+  clean differences (checked in `test_clean_but_heavy_tailed_differences_raise_the_agreement_ratio`
+  in `reference/tests/test_quality.py`, n = 40 000): normal, `A` ≈ 1.00; two equal halves whose
+  standard deviations differ 2×, `A` ≈ 1.16; 3×, `A` ≈ 1.40; Laplace-distributed differences,
+  `A` ≈ 1.38. The last two are above 1.25 and would be flagged. Thirty-minute MIT-BIH records
+  cannot show how often real nights look like this.
+- **Timing resolution.** MIT-BIH is sampled at 360 Hz, so RR intervals and their differences are
+  multiples of 2.78 ms. At low HRV the MAD of the differences is only a few such steps, so it is
+  quantised and `A` is distorted. A wearable's optical (PPG) beat times have their own, different
+  resolution and jitter.
 - **"Bad" depends on the reference.** Record 118 is bad by −45 % or by +74 % depending on the
   reference; 207 is bad only with the primary one.
 
@@ -188,7 +221,10 @@ values): a sort, or a selection algorithm, in Java.
    database), with `A_max` fixed before looking at it.
 2. **Synthetic stress tests**: inject missed, extra and ectopic beats at known rates into clean
    series and check that `A` rises with the share of missed artifacts and stays near its clean
-   value otherwise.
+   value otherwise. In particular, clean but non-stationary series (calm and restless stretches,
+   as in a real night) must not be flagged; the simulation above says that at 1.25 they would be.
+   An alternative that may avoid this is to compute `A` per 5-minute window, where variability is
+   closer to stationary, and to flag on, for example, the share of windows above the limit.
 3. **A decision on the output**: withhold (a new status such as `INCONSISTENT_VARIABILITY`) or
    return the value with a flag. The current spec withholds rather than warns, so withholding is
    the consistent choice, but it costs nights.
