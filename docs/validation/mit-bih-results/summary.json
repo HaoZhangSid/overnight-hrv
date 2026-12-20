@@ -497,6 +497,51 @@
           ],
           "withheld_count": 9
         }
+      },
+      "agreement_at_suggested_limit": {
+        "limit": 1.25,
+        "flagged": [
+          "118",
+          "209",
+          "213",
+          "220"
+        ],
+        "primary": {
+          "bad_flagged": 4,
+          "bad_total": 9,
+          "good_flagged": 0,
+          "good_total": 19,
+          "absolute_relative_error_before": {
+            "count": 28,
+            "median": 0.10188794231374265,
+            "lower_quartile": 0.023463344597789246,
+            "upper_quartile": 0.2752240445557519
+          },
+          "absolute_relative_error_after": {
+            "count": 24,
+            "median": 0.09161238894381948,
+            "lower_quartile": 0.014609972548801153,
+            "upper_quartile": 0.13666518803249766
+          }
+        },
+        "strict": {
+          "bad_flagged": 4,
+          "bad_total": 8,
+          "good_flagged": 0,
+          "good_total": 20,
+          "absolute_relative_error_before": {
+            "count": 28,
+            "median": 0.09552868255264253,
+            "lower_quartile": 0.02084589587380249,
+            "upper_quartile": 0.2593077124440045
+          },
+          "absolute_relative_error_after": {
+            "count": 24,
+            "median": 0.06755891595137078,
+            "lower_quartile": 0.01467714586876288,
+            "upper_quartile": 0.11773286466288779
+          }
+        }
       }
     },
     "atrial_fibrillation": {
@@ -776,6 +821,46 @@
             "222"
           ],
           "withheld_count": 7
+        }
+      },
+      "agreement_at_suggested_limit": {
+        "limit": 1.25,
+        "flagged": [],
+        "primary": {
+          "bad_flagged": 0,
+          "bad_total": 0,
+          "good_flagged": 0,
+          "good_total": 0,
+          "absolute_relative_error_before": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          },
+          "absolute_relative_error_after": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          }
+        },
+        "strict": {
+          "bad_flagged": 0,
+          "bad_total": 0,
+          "good_flagged": 0,
+          "good_total": 0,
+          "absolute_relative_error_before": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          },
+          "absolute_relative_error_after": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          }
         }
       }
     }

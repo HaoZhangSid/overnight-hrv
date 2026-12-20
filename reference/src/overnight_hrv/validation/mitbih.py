@@ -63,6 +63,9 @@ PRE_REGISTERED_LIMITS: dict[str, tuple[float | None, float]] = {
 }
 """Per candidate quality signal, (lower, upper): a value below lower or above upper is flagged.
 Fixed before the signals were computed on MIT-BIH; see docs/spec/proposals/quality-signal.md."""
+SUGGESTED_AGREEMENT_MAX = 1.25
+"""Upper limit for the agreement ratio suggested by the leave-one-record-out thresholds. Found on
+this same data, not pre-registered: reported to show its effect, not as a validated value."""
 
 
 class Group(StrEnum):
@@ -290,6 +293,7 @@ def summarize_group(results: Sequence[RecordResult]) -> dict[str, object]:
         },
         "returned_count": len(returned),
         "quality_signals": _quality_signals(results),
+        "agreement_at_suggested_limit": _agreement_at_suggested_limit(results),
     }
 
 
@@ -300,6 +304,33 @@ def flagged_by_pre_registered_rule(result: RecordResult, signal: str) -> bool:
         return False
     lower, upper = PRE_REGISTERED_LIMITS[signal]
     return value > upper or (lower is not None and value < lower)
+
+
+def _agreement_at_suggested_limit(results: Sequence[RecordResult]) -> dict[str, object]:
+    """Returned values before and after also withholding those with agreement above the limit."""
+    returned = [r for r in results if r.rmssd_detector_status == RmssdStatus.OK.value]
+    kept = [
+        r
+        for r in returned
+        if r.quality_agreement is None or r.quality_agreement <= SUGGESTED_AGREEMENT_MAX
+    ]
+    summary: dict[str, object] = {
+        "limit": SUGGESTED_AGREEMENT_MAX,
+        "flagged": [r.record for r in returned if r not in kept],
+    }
+    for name, error in (
+        ("primary", lambda r: r.relative_error_detector),
+        ("strict", lambda r: r.relative_error_detector_strict),
+    ):
+        # A record without a reference error (undefined reference RMSSD) counts as good.
+        bad = [(e := error(r)) is not None and abs(e) > LARGE_ERROR for r in returned]
+        flagged = [r not in kept for r in returned]
+        summary[name] = {
+            **asdict(count_flags(flagged, bad)),
+            "absolute_relative_error_before": _abs_spread(map(error, returned)),
+            "absolute_relative_error_after": _abs_spread(map(error, kept)),
+        }
+    return summary
 
 
 def _quality_signals(results: Sequence[RecordResult]) -> dict[str, object]:
@@ -320,6 +351,7 @@ def _quality_signals(results: Sequence[RecordResult]) -> dict[str, object]:
             ("primary", lambda r: r.relative_error_detector),
             ("strict", lambda r: r.relative_error_detector_strict),
         ):
+            # A record without a reference error (undefined reference RMSSD) counts as good.
             bad = [(e := error(r)) is not None and abs(e) > LARGE_ERROR for r in judged]
             pre = [flagged_by_pre_registered_rule(r, signal) for r in judged]
             thresholds = leave_one_out_thresholds(values, bad) if values else []

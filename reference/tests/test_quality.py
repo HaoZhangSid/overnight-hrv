@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from overnight_hrv.artifacts import BeatStatus, detect_artifacts
@@ -69,3 +70,35 @@ def test_signals_are_undefined_when_the_scale_is_zero() -> None:
     assert tail_weight(10.0, constant, [N] * 10) is None
     assert irregularity(constant) == 0.0
     assert irregularity([800.0]) is None
+
+
+def test_tail_weight_needs_one_status_per_interval() -> None:
+    with pytest.raises(ValueError):
+        tail_weight(50.0, [800, 850, 800], [N, N])
+
+
+def agreement_of_clean_differences(differences: np.ndarray) -> float | None:
+    # No artifacts: every difference counts, so the RMSSD is the root mean square of all of them.
+    rr = 5000.0 + np.concatenate([[0.0], np.cumsum(differences)])
+    return agreement_ratio(float(np.sqrt(np.mean(differences**2))), rr)
+
+
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [("normal", 1.00), ("halves_sd_ratio_2", 1.16), ("halves_sd_ratio_3", 1.40), ("laplace", 1.38)],
+)
+def test_clean_but_heavy_tailed_differences_raise_the_agreement_ratio(
+    label: str, expected: float
+) -> None:
+    """Documents a limitation: without any artifact, A is above 1 when the differences are not
+    normal, for example when a night mixes calm and restless stretches."""
+    rng = np.random.default_rng(1)
+    n = 20_000
+    differences = {
+        "normal": lambda: rng.normal(0, 1, 2 * n),
+        "halves_sd_ratio_2": lambda: np.concatenate([rng.normal(0, 1, n), rng.normal(0, 2, n)]),
+        "halves_sd_ratio_3": lambda: np.concatenate([rng.normal(0, 1, n), rng.normal(0, 3, n)]),
+        "laplace": lambda: rng.laplace(0, 1, 2 * n),
+    }[label]()
+
+    assert agreement_of_clean_differences(differences) == pytest.approx(expected, abs=0.04)

@@ -151,3 +151,4 @@ def test_summary_counts_flags_by_quality_signal() -> None:
     agreement = signals["quality_agreement"]
     assert agreement["returned"]["primary"]["pre_registered"]["bad_total"] == 0
     assert agreement["withheld_count"] == 1
+    assert summary["groups"]["main"]["agreement_at_suggested_limit"]["flagged"] == []

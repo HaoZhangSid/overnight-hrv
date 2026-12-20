@@ -28,7 +28,8 @@ def robust_scale(values: ArrayLike) -> float | None:
 def agreement_ratio(rmssd_millis: float, rr_millis: ArrayLike) -> float | None:
     """C1: the RMSSD divided by the robust scale of all raw successive differences.
 
-    The denominator uses no labels, so beats the detector missed cannot hide from it.
+    The denominator uses no labels and is almost insensitive to a few missed artifacts, which
+    raise the RMSSD much more.
     """
     scale = robust_scale(np.diff(validate_rr_intervals(rr_millis)))
     return _ratio(rmssd_millis, scale)
@@ -39,6 +40,8 @@ def tail_weight(
 ) -> float | None:
     """C2: the RMSSD divided by the robust scale of the differences it was computed from."""
     rr = validate_rr_intervals(rr_millis)
+    if len(statuses) != len(rr):
+        raise ValueError(f"Expected {len(rr)} statuses, one per interval, but got {len(statuses)}")
     normal = np.array([status is BeatStatus.NORMAL for status in statuses], dtype=bool)
     differences = np.diff(rr)[normal[:-1] & normal[1:]]
     return _ratio(rmssd_millis, robust_scale(differences))
