@@ -205,6 +205,8 @@ sensitivity is shown only when there are at least 10. A dash means "not defined"
   own labels, so intervals the detector misses are invisible to it. The gates also only withhold:
   on the same 28 records the detector's error without gates is the same 10.2 % (9.6 % strict), so
   the drop from 10.7 % to 10.2 % comes from which records are counted, not from better values.
+  A [proposal](../spec/proposals/quality-signal.md) evaluates quality signals that look at the RR
+  data instead of the labels.
 - **The detector removes most of the RMSSD error.** Without filtering, the median record's RMSSD
   is about twice the true value; after the detector the median absolute error is about 10 % with
   either reference, and the median signed error is close to zero. Ectopic beats are the main

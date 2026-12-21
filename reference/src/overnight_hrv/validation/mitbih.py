@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from overnight_hrv.artifacts import ArtifactDetectionParams, BeatStatus, detect_artifacts
+from overnight_hrv.quality import agreement_ratio, irregularity, tail_weight
 from overnight_hrv.rmssd import RmssdParams, RmssdStatus, calculate_rmssd
 from overnight_hrv.validation.beats import (
     AAMI_CLASSES,
@@ -44,6 +45,7 @@ from overnight_hrv.validation.metrics import (
     rmssd_over_usable_pairs,
     spread,
 )
+from overnight_hrv.validation.thresholds import count_flags, leave_one_out_thresholds
 
 DATA_DIR_ENV = "MITDB_DIR"
 PACED_RECORDS = frozenset({"102", "104", "107", "217"})
@@ -53,6 +55,17 @@ LARGE_ERROR = 0.25
 """A returned RMSSD more than 25 % off the reference is counted as a large error."""
 MIN_POSITIVES_FOR_SENSITIVITY = 10
 """Per-record sensitivity from fewer reference positives than this is too noisy to report."""
+QUALITY_SIGNALS = ("quality_agreement", "quality_tail_weight", "quality_irregularity")
+PRE_REGISTERED_LIMITS: dict[str, tuple[float | None, float]] = {
+    "quality_agreement": (0.5, 2.0),
+    "quality_tail_weight": (None, 2.0),
+    "quality_irregularity": (None, 0.10),
+}
+"""Per candidate quality signal, (lower, upper): a value below lower or above upper is flagged.
+Fixed before the signals were computed on MIT-BIH; see docs/spec/proposals/quality-signal.md."""
+SUGGESTED_AGREEMENT_MAX = 1.25
+"""Upper limit for the agreement ratio suggested by the leave-one-record-out thresholds. Found on
+this same data, not pre-registered: reported to show its effect, not as a validated value."""
 
 
 class Group(StrEnum):
@@ -109,6 +122,11 @@ class RecordResult:
     relative_error_detector_strict: float | None
     rmssd_true_strict_no_noise_millis: float | None
     relative_error_detector_ungated_strict_no_noise: float | None
+    # Candidate quality signals (docs/spec/proposals/quality-signal.md), all computed on the
+    # ungated RMSSD so that every record has them.
+    quality_agreement: float | None
+    quality_tail_weight: float | None
+    quality_irregularity: float | None
     # Not written to the CSV: per AAMI class, how many intervals touching such a beat were flagged.
     by_ectopic_class: dict[str, ConfusionCounts] = field(default_factory=dict, compare=False)
 
@@ -188,8 +206,17 @@ def evaluate_record(
         relative_error_detector_ungated_strict_no_noise=relative_error(
             detector_ungated, rmssd_strict_no_noise
         ),
+        quality_agreement=_signal(agreement_ratio, detector_ungated, rr),
+        quality_tail_weight=_signal(tail_weight, detector_ungated, rr, statuses),
+        quality_irregularity=irregularity(rr),
         by_ectopic_class=_detection_by_ectopic_class(beats.symbols, flagged),
     )
+
+
+def _signal(
+    function: Callable[..., float | None], rmssd: float | None, *args: object
+) -> float | None:
+    return None if rmssd is None else function(rmssd, *args)
 
 
 def _spans_symbols(
@@ -265,7 +292,91 @@ def summarize_group(results: Sequence[RecordResult]) -> dict[str, object]:
             if r.rmssd_detector_status != RmssdStatus.OK.value
         },
         "returned_count": len(returned),
+        "quality_signals": _quality_signals(results),
+        "agreement_at_suggested_limit": _agreement_at_suggested_limit(results),
     }
+
+
+def flagged_by_pre_registered_rule(result: RecordResult, signal: str) -> bool:
+    """Whether the candidate signal flags the record under the limits fixed in advance."""
+    value = getattr(result, signal)
+    if value is None:
+        return False
+    lower, upper = PRE_REGISTERED_LIMITS[signal]
+    return value > upper or (lower is not None and value < lower)
+
+
+def _agreement_at_suggested_limit(results: Sequence[RecordResult]) -> dict[str, object]:
+    """Returned values before and after also withholding those with agreement above the limit."""
+    returned = [r for r in results if r.rmssd_detector_status == RmssdStatus.OK.value]
+    kept = [
+        r
+        for r in returned
+        if r.quality_agreement is None or r.quality_agreement <= SUGGESTED_AGREEMENT_MAX
+    ]
+    summary: dict[str, object] = {
+        "limit": SUGGESTED_AGREEMENT_MAX,
+        "flagged": [r.record for r in returned if r not in kept],
+    }
+    for name, error in (
+        ("primary", lambda r: r.relative_error_detector),
+        ("strict", lambda r: r.relative_error_detector_strict),
+    ):
+        # A record without a reference error (undefined reference RMSSD) counts as good.
+        bad = [(e := error(r)) is not None and abs(e) > LARGE_ERROR for r in returned]
+        flagged = [r not in kept for r in returned]
+        summary[name] = {
+            **asdict(count_flags(flagged, bad)),
+            "absolute_relative_error_before": _abs_spread(map(error, returned)),
+            "absolute_relative_error_after": _abs_spread(map(error, kept)),
+        }
+    return summary
+
+
+def _quality_signals(results: Sequence[RecordResult]) -> dict[str, object]:
+    """How each candidate signal judges the values the gates return, and the withheld records.
+
+    A returned value is bad when it is more than ``LARGE_ERROR`` off the reference. Besides the
+    pre-registered limits, a leave-one-record-out threshold (rule: value above threshold) is
+    tuned on the other returned records of the group, as a check for overfitting.
+    """
+    returned = [r for r in results if r.rmssd_detector_status == RmssdStatus.OK.value]
+    withheld = [r for r in results if r.rmssd_detector_status != RmssdStatus.OK.value]
+    summary: dict[str, object] = {}
+    for signal in QUALITY_SIGNALS:
+        judged = [r for r in returned if getattr(r, signal) is not None]
+        values = [getattr(r, signal) for r in judged]
+        per_reference: dict[str, object] = {}
+        for name, error in (
+            ("primary", lambda r: r.relative_error_detector),
+            ("strict", lambda r: r.relative_error_detector_strict),
+        ):
+            # A record without a reference error (undefined reference RMSSD) counts as good.
+            bad = [(e := error(r)) is not None and abs(e) > LARGE_ERROR for r in judged]
+            pre = [flagged_by_pre_registered_rule(r, signal) for r in judged]
+            thresholds = leave_one_out_thresholds(values, bad) if values else []
+            loro = [v > t for v, t in zip(values, thresholds, strict=True)]
+            per_reference[name] = {
+                "bad_records": [r.record for r, b in zip(judged, bad, strict=True) if b],
+                "pre_registered": {
+                    **asdict(count_flags(pre, bad)),
+                    "flagged": [r.record for r, f in zip(judged, pre, strict=True) if f],
+                },
+                "leave_one_record_out": {
+                    **asdict(count_flags(loro, bad)),
+                    "flagged": [r.record for r, f in zip(judged, loro, strict=True) if f],
+                    "threshold_range": [min(thresholds), max(thresholds)] if thresholds else None,
+                },
+            }
+        summary[signal] = {
+            "pre_registered_limits": PRE_REGISTERED_LIMITS[signal],
+            "returned": per_reference,
+            "withheld_flagged_by_pre_registered_rule": [
+                r.record for r in withheld if flagged_by_pre_registered_rule(r, signal)
+            ],
+            "withheld_count": len(withheld),
+        }
+    return summary
 
 
 def _sensitivity_by_class(results: Sequence[RecordResult]) -> dict[str, object]:
