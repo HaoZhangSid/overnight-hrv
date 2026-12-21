@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.stream.Stream;
@@ -28,22 +27,8 @@ class GoldenBaselineTest {
   }
 
   private static void check(JsonNode testCase, double relativeTolerance) {
-    JsonNode params = testCase.get("params");
-    BaselineAnalyzer analyzer =
-        BaselineAnalyzer.builder()
-            .windowDays(params.get("window_days").asInt())
-            .minBaselineNights(params.get("min_baseline_nights").asInt())
-            .normalRangeWidthSd(params.get("normal_range_width_sd").asDouble())
-            .build();
-    List<NightlyRmssd> nights = new ArrayList<>();
-    testCase
-        .get("nights")
-        .forEach(
-            night ->
-                nights.add(
-                    new NightlyRmssd(
-                        LocalDate.parse(night.get("date").asText()),
-                        optional(night.get("rmssd_millis")))));
+    BaselineAnalyzer analyzer = GoldenVectors.baselineAnalyzer(testCase.get("params"));
+    List<NightlyRmssd> nights = GoldenVectors.nights(testCase.get("nights"));
 
     List<BaselineAssessment> actual = analyzer.assess(nights);
 
@@ -82,10 +67,6 @@ class GoldenBaselineTest {
         actual.relativeDeviation(),
         relativeTolerance,
         night + "relative deviation");
-  }
-
-  private static OptionalDouble optional(JsonNode value) {
-    return value.isNull() ? OptionalDouble.empty() : OptionalDouble.of(value.asDouble());
   }
 
   private static void assertClose(

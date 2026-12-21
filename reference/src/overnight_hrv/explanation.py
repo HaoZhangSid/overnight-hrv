@@ -32,6 +32,7 @@ class StatusExplanation:
     """The reason for one night's status, and the previous comparable night it was compared with."""
 
     date: date
+    status: BaselineStatus
     reason: ExplanationReason
     compared_with_date: date | None = None
     previous_status: BaselineStatus | None = None
@@ -65,14 +66,18 @@ def explain_status_changes(assessments: Sequence[BaselineAssessment]) -> list[St
 
 def _explain(tonight: BaselineAssessment, previous: BaselineAssessment | None) -> StatusExplanation:
     if tonight.status is BaselineStatus.NO_MEASUREMENT:
-        return StatusExplanation(tonight.date, ExplanationReason.NOT_MEASURED)
+        return StatusExplanation(tonight.date, tonight.status, ExplanationReason.NOT_MEASURED)
     if tonight.status is BaselineStatus.BASELINE_LEARNING:
-        return StatusExplanation(tonight.date, ExplanationReason.STILL_LEARNING)
+        return StatusExplanation(tonight.date, tonight.status, ExplanationReason.STILL_LEARNING)
     if previous is None:
-        return StatusExplanation(tonight.date, ExplanationReason.FIRST_COMPARISON)
+        return StatusExplanation(tonight.date, tonight.status, ExplanationReason.FIRST_COMPARISON)
     if tonight.status is previous.status:
         return StatusExplanation(
-            tonight.date, ExplanationReason.UNCHANGED, previous.date, previous.status
+            tonight.date,
+            tonight.status,
+            ExplanationReason.UNCHANGED,
+            previous.date,
+            previous.status,
         )
 
     counterfactual = classify(math.log(tonight.rmssd_millis), _log_range(previous))
@@ -83,7 +88,9 @@ def _explain(tonight: BaselineAssessment, previous: BaselineAssessment | None) -
         reason = ExplanationReason.BASELINE_MOVED
     else:
         reason = ExplanationReason.VALUE_AND_BASELINE_MOVED
-    return StatusExplanation(tonight.date, reason, previous.date, previous.status, counterfactual)
+    return StatusExplanation(
+        tonight.date, tonight.status, reason, previous.date, previous.status, counterfactual
+    )
 
 
 def _log_range(night: BaselineAssessment) -> LogBaseline:

@@ -16,7 +16,6 @@ import numpy as np
 
 from overnight_hrv.artifacts import ArtifactDetectionParams, detect_artifacts
 from overnight_hrv.baseline import (
-    BaselineAssessment,
     BaselineParams,
     BaselineStatus,
     NightlyRmssd,
@@ -339,10 +338,7 @@ def build_explanation_vectors() -> dict[str, Any]:
                 "nights": [
                     {"date": n.date.isoformat(), "rmssd_millis": n.rmssd_millis} for n in nights
                 ],
-                "expected": [
-                    _explanation_fields(a, e)
-                    for a, e in zip(assessments, explanations, strict=True)
-                ],
+                "expected": [_explanation_fields(e) for e in explanations],
             }
         )
     missing = [str(reason) for reason, count in reason_counts.items() if count == 0]
@@ -357,13 +353,11 @@ def build_explanation_vectors() -> dict[str, Any]:
     }
 
 
-def _explanation_fields(
-    assessment: BaselineAssessment, explanation: StatusExplanation
-) -> dict[str, str | None]:
+def _explanation_fields(explanation: StatusExplanation) -> dict[str, str | None]:
     compared_with = explanation.compared_with_date
     return {
         "date": explanation.date.isoformat(),
-        "status": str(assessment.status),
+        "status": str(explanation.status),
         "reason": str(explanation.reason),
         "compared_with_date": None if compared_with is None else compared_with.isoformat(),
         "previous_status": _optional_str(explanation.previous_status),

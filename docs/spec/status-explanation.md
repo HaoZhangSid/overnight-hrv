@@ -1,7 +1,7 @@
 # Algorithm specification: status explanation
 
 - Version: 1
-- Status: specified; reference implemented in Python; Java pending
+- Status: specified; reference implemented in Python and Java
 
 ## Purpose
 
@@ -26,6 +26,7 @@ One explanation per assessment:
 
 | Field                      | Meaning                                                    |
 | -------------------------- | ---------------------------------------------------------- |
+| `status`                   | Tonight's status, copied from its assessment               |
 | `reason`                   | One reason code from the table below                       |
 | `comparedWithDate`         | Date of the previous comparable night; compared reasons    |
 | `previousStatus`           | Status of that night; compared reasons                     |
