@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was last night normal for you? · overnight-hrv demo</title>
+<style>
+  /* Colour roles. Series hues are slots 1-3 of the reference data-viz palette
+     (blue, orange, aqua), validated all-pairs for colour vision deficiency in
+     both modes. Status is never shown by colour alone: markers differ in shape
+     and every status is written out as a label. */
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface: #ffffff;
+    --ink: #191919;
+    --ink-2: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --ring: rgba(11, 11, 11, 0.10);
+    --series: #257de0;
+    --band: rgba(37, 125, 224, 0.14);
+    --below: #f47230;
+    --above: #00b894;
+    --learning: rgba(11, 11, 11, 0.045);
+    --selected-wash: rgba(11, 11, 11, 0.06);
+    --column-tint: rgba(37, 125, 224, 0.07);
+    --column-outline: rgba(37, 125, 224, 0.55);
+    --focus: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b;
+      --surface: #191919;
+      --ink: #efefef;
+      --ink-2: #9c9c9c;
+      --grid: #303030;
+      --axis: #474747;
+      --ring: rgba(255, 255, 255, 0.10);
+      --series: #338ced;
+      --band: rgba(51, 140, 237, 0.20);
+      --below: #e76624;
+      --above: #00a888;
+      --learning: rgba(255, 255, 255, 0.05);
+      --selected-wash: rgba(255, 255, 255, 0.08);
+      --column-tint: rgba(51, 140, 237, 0.10);
+      --column-outline: rgba(51, 140, 237, 0.65);
+      --focus: #338ced;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main, footer { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 32px 0 8px; font-weight: 650; }
+  h2 { font-size: 1rem; margin: 0 0 8px; font-weight: 650; }
+  p { margin: 0 0 8px; }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.88em; }
+  a { color: inherit; text-underline-offset: 2px; }
+  .lede { max-width: 70ch; }
+  .note { color: var(--ink-2); font-size: 0.9rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--ring);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+
+  /* Scenario picker */
+  .picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px; padding: 0; border: 0; min-width: 0; }
+  .picker legend { width: 100%; font-weight: 650; margin-bottom: 8px; padding: 0; }
+  button {
+    font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--axis); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  button:hover { background: var(--selected-wash); }
+  .picker button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
+  .scenario-text { max-width: 75ch; color: var(--ink-2); }
+  .scenario-params { font-size: 0.85rem; color: var(--ink-2); }
+
+  /* Chart */
+  figure { margin: 16px 0; }
+  .chart-wrap { position: relative; }
+  #chart { display: block; width: 100%; touch-action: pan-y; overflow: visible; }
+  #chart:focus { outline: none; }
+  #chart:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+  #chart text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #chart text.ink { fill: var(--ink); }
+  .chart-hint { color: var(--ink-2); font-size: 0.85rem; margin: 8px 0 0; }
+
+  .tooltip {
+    position: absolute; top: 0; left: 0; pointer-events: none;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--ring); border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    padding: 8px 10px; font-size: 0.85rem; min-width: 160px; line-height: 1.4;
+  }
+  .tooltip[hidden] { display: none; }
+  .tooltip .tt-date { color: var(--ink-2); }
+  .tooltip .tt-value { font-weight: 650; font-size: 1rem; }
+  .tooltip .tt-row { color: var(--ink-2); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.85rem; color: var(--ink-2); }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend svg { flex: none; }
+
+  /* Detail panel and reason summary */
+  .panels { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; margin: 16px 0; align-items: start; }
+  @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
+  .detail-date { font-size: 1.1rem; font-weight: 650; margin-bottom: 4px; }
+  .status-line { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 12px; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
+  .facts dt { color: var(--ink-2); }
+  .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .explanation { border-left: 3px solid var(--axis); padding-left: 12px; margin: 0; max-width: 65ch; }
+  .reason-code { color: var(--ink-2); font-size: 0.85rem; margin: 8px 0 0; }
+
+  .reasons { list-style: none; margin: 0; padding: 0; }
+  .reasons li { border-top: 1px solid var(--grid); }
+  .reasons li:first-child { border-top: 0; }
+  .reasons button, .reasons .reason-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%;
+    text-align: left; border: 0; border-radius: 4px; background: none; padding: 8px 4px;
+  }
+  .reasons button:hover { background: var(--selected-wash); }
+  .reasons .reason-row { color: var(--ink-2); }
+  .reasons .count { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .reasons .reason-row .count { font-weight: 400; }
+  .reasons small { grid-column: 1 / -1; color: var(--ink-2); }
+  .reasons code { color: var(--ink-2); font-size: 0.75rem; }
+
+  /* Table view */
+  .table-scroll { overflow: auto; max-height: 480px; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { color: var(--ink-2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+  td.num, th.num { text-align: right; }
+  tr.is-selected td { background: var(--selected-wash); }
+  td button { padding: 0 4px; border: 0; background: none; text-decoration: underline; text-underline-offset: 2px; }
+
+  footer { color: var(--ink-2); font-size: 0.85rem; padding-top: 16px; padding-bottom: 40px; }
+  footer ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 0 0 8px; }
+
+  .error { border-color: var(--below); }
+
+  .scenario { display: flex; flex-direction: column; }
+  .picker-select { display: none; }
+
+  /* Narrow screens: a select instead of the button row, and the chart right
+     after it so that it is on the first screen; the description follows. */
+  @media (max-width: 480px) {
+    main, footer { padding: 0 12px; }
+    .card { padding: 12px; }
+    h1 { font-size: 1.4rem; margin-top: 20px; }
+    .lede, .note { font-size: 0.9rem; }
+    .picker { display: none; }
+    .picker-select { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0; font-weight: 650; }
+    .picker-select select { font: inherit; font-weight: 400; padding: 6px 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; }
+    .scenario figure { margin-top: 12px; }
+    .scenario-about { order: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Was last night normal for you?</h1>
+    <p class="lede">
+      <a href="https://github.com/HaoZhangSid/overnight-hrv">overnight-hrv</a> compares each
+      night's heart rate variability (RMSSD) with your own rolling baseline, says whether it was
+      below, within or above your normal range.
+    </p>
+    <p class="lede">
+      A night can turn "within normal" because your range drifted to meet it, not because you
+      recovered. The page shows which one happened.
+    </p>
+    <p class="note" id="data-note">Loading data…</p>
+  </header>
+
+  <div class="scenario">
+  <fieldset class="picker" id="picker">
+    <legend>Scenario</legend>
+  </fieldset>
+  <label class="picker-select">
+    <span>Scenario</span>
+    <select id="picker-select"></select>
+  </label>
+  <div class="scenario-about">
+    <p class="scenario-text" id="scenario-description"></p>
+    <p class="scenario-params" id="scenario-params"></p>
+  </div>
+
+  <figure class="card">
+    <figcaption class="visually-hidden" id="chart-caption">
+      Overnight RMSSD per night in milliseconds, with your normal range and typical value.
+    </figcaption>
+    <div class="chart-wrap" id="chart-wrap">
+      <svg id="chart" tabindex="0" role="group" aria-roledescription="chart"
+           aria-labelledby="chart-caption" aria-describedby="chart-hint"></svg>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+    <ul class="legend" id="legend" aria-label="Legend"></ul>
+    <p class="chart-hint" id="chart-hint">
+      Hover or tap a night to read it; click or tap to see the explanation. With the keyboard:
+      focus the chart, move with ← and →, press Enter to select.
+    </p>
+    <p class="visually-hidden" aria-live="polite" id="chart-live"></p>
+  </figure>
+  </div>
+
+  <div class="panels">
+    <section class="card" aria-labelledby="detail-heading">
+      <h2 id="detail-heading">Selected night</h2>
+      <div id="detail-body" aria-live="polite"></div>
+    </section>
+    <section class="card" aria-labelledby="reasons-heading">
+      <h2 id="reasons-heading">Reasons in this scenario</h2>
+      <p class="note">Each night gets one reason code. Select a reason to step through its nights.</p>
+      <ul class="reasons" id="reasons"></ul>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="table-heading">
+    <h2 id="table-heading" class="visually-hidden">All nights as a table</h2>
+    <button type="button" id="table-toggle" aria-expanded="false" aria-controls="table-region">Show as table</button>
+    <div class="table-scroll" id="table-region" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <ul>
+    <li><a href="https://github.com/HaoZhangSid/overnight-hrv">Source on GitHub</a></li>
+    <li><a href="https://github.com/HaoZhangSid/overnight-hrv/blob/main/docs/spec/personal-baseline.md">Spec: personal baseline</a></li>
+    <!-- status-explanation.md is still on its pull request branch; switch to main once merged. -->
+    <li><a href="https://github.com/HaoZhangSid/overnight-hrv/blob/explanation-spec/docs/spec/status-explanation.md">Spec: status explanation</a></li>
+    <li><a href="https://github.com/HaoZhangSid/overnight-hrv/blob/main/docs/spec/overnight-rmssd.md">Spec: overnight RMSSD</a></li>
+    <li><a href="https://github.com/HaoZhangSid/overnight-hrv/blob/main/docs/spec/artifact-detection.md">Spec: artifact detection</a></li>
+  </ul>
+  <p>Not a medical device. This page illustrates an algorithm on simulated data; it does not diagnose anything.</p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * Vocabulary: status and reason codes from the specs, in plain words. *
+ * ------------------------------------------------------------------ */
+
+const STATUS = {
+  BELOW_NORMAL:      { label: "Below your normal range",  short: "below normal",  mark: "below" },
+  WITHIN_NORMAL:     { label: "Within your normal range", short: "within normal", mark: "within" },
+  ABOVE_NORMAL:      { label: "Above your normal range",  short: "above normal",  mark: "above" },
+  BASELINE_LEARNING: { label: "Learning your baseline",   short: "learning",      mark: "within" },
+  NO_MEASUREMENT:    { label: "Not measured",             short: "not measured",  mark: "gap" }
+};
+
+const REASONS = {
+  BASELINE_MOVED:           { label: "Your range moved", help: "On the old range the value would have kept its status; the range moved." },
+  VALUE_MOVED:              { label: "Your value moved", help: "Tonight's value alone explains the new status." },
+  VALUE_AND_BASELINE_MOVED: { label: "Both moved",       help: "Neither the value nor the range alone explains it." },
+  UNCHANGED:                { label: "Status unchanged", help: "Same status as the previous comparable night." },
+  FIRST_COMPARISON:         { label: "First comparison", help: "First comparison since the baseline was learned or relearned." },
+  STILL_LEARNING:           { label: "Still learning",   help: "Not enough measured nights for a baseline yet." },
+  NOT_MEASURED:             { label: "Not measured",     help: "No usable RMSSD for this night." }
+};
+
+/* ------------------------------------------------------------------ *
+ * Small helpers                                                        *
+ * ------------------------------------------------------------------ */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const DAY_MS = 86400000;
+
+/** Creates an SVG element with attributes and appends it to parent. */
+function svgEl(tag, attrs, parent) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+/** Creates an HTML element with optional text (always textContent, never innerHTML). */
+function htmlEl(tag, text, parent, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (className) node.className = className;
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+/** "2027-03-06" -> whole days since the epoch, independent of the viewer's time zone. */
+function dayNumber(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / DAY_MS;
+}
+
+function formatDate(isoDate, options) {
+  return new Date(dayNumber(isoDate) * DAY_MS)
+    .toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, options));
+}
+const shortDate = iso => formatDate(iso, { day: "numeric", month: "short" });
+const longDate = iso => formatDate(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+const ms = (value, digits = 1) => value === null ? "–" : value.toFixed(digits) + " ms";
+const range = (night, digits = 1) => night.lower_millis === null ? "–"
+  : night.lower_millis.toFixed(digits) + "–" + night.upper_millis.toFixed(digits) + " ms";
+
+/** True when tonight's value equals a range boundary at 2-decimal display precision. */
+function onBoundary(value, night) {
+  if (value === null || night.lower_millis === null) return false;
+  const shown = value.toFixed(2);
+  return shown === night.lower_millis.toFixed(2) || shown === night.upper_millis.toFixed(2);
+}
+const BOUNDARY_NOTE = " (boundaries count as within)";
+
+/** -0.18 -> "18 % below your typical value". */
+function deviationText(relativeDeviation) {
+  if (relativeDeviation === null) return "–";
+  const percent = Math.round(Math.abs(relativeDeviation) * 100);
+  if (percent === 0) return "at your typical value";
+  return percent + " % " + (relativeDeviation < 0 ? "below" : "above") + " your typical value";
+}
+
+/* ------------------------------------------------------------------ *
+ * Explanation text. Built only from the reason code and its fields:    *
+ * it describes how the numbers moved and never guesses at a cause.     *
+ * ------------------------------------------------------------------ */
+
+function explain(night, params) {
+  const status = STATUS[night.status].label;
+  const when = night.compared_with_date ? shortDate(night.compared_with_date) : "";
+  const previous = night.previous_status ? STATUS[night.previous_status].short : "";
+  const counterfactual = night.status_on_previous_baseline
+    ? STATUS[night.status_on_previous_baseline].short : "";
+
+  switch (night.reason) {
+    case "NOT_MEASURED":
+      return "Not measured: there is no usable RMSSD for this night. " +
+        "Later nights skip it and are compared with the previous comparable night " +
+        "(measured, with an established baseline).";
+    case "STILL_LEARNING":
+      return "Still learning your baseline: " + night.baseline_night_count + " of " +
+        params.min_baseline_nights + " nights. A comparison is shown once " +
+        params.min_baseline_nights + " measured nights fall within the previous " +
+        params.window_days + " days.";
+    case "FIRST_COMPARISON":
+      return status + ". The first comparison since your baseline was learned " +
+        "(or relearned after a long break), so there is no earlier night to compare the change with.";
+    case "UNCHANGED":
+      return status + ", the same as on the previous comparable night (" + when + ").";
+    case "VALUE_MOVED":
+      return status + "; on " + when + " it was " + previous + ". Your value moved: " +
+        "even on that night's range, tonight's value is " + counterfactual + ".";
+    case "BASELINE_MOVED":
+      return status + ". On your previous range (night of " + when + ") this value would have stayed " +
+        counterfactual + "; the status changed because your range moved.";
+    case "VALUE_AND_BASELINE_MOVED":
+      return status + "; on " + when + " it was " + previous + ". Both moved: on that night's " +
+        "range, tonight's value would have been " + counterfactual +
+        ", so neither your value nor your range alone explains the change.";
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * State                                                                *
+ * ------------------------------------------------------------------ */
+
+const data = window.DEMO_DATA;
+// active: night under the crosshair (pointer or keyboard); cursor: the keyboard's own position,
+// kept apart so that moving the mouse over the chart does not move the keyboard cursor.
+const state = { scenario: null, active: null, cursor: null, selected: null, reasonCursor: {} };
+let chartGeometry = null;   // scales of the last render, read by pointer and keyboard handlers
+
+const nights = () => state.scenario.nights;
+const scenarioParams = () => state.scenario.params || data.params;
+const nightByDate = date => nights().findIndex(n => n.date === date);
+
+/* ------------------------------------------------------------------ *
+ * Markers (shared by chart, legend and detail panel so they match)     *
+ * ------------------------------------------------------------------ */
+
+/** Triangle down = below, triangle up = above, dot otherwise; 2px surface ring. */
+function drawMarker(parent, kind, x, y) {
+  const ring = { stroke: "var(--surface)", "stroke-width": 2, "paint-order": "stroke", "stroke-linejoin": "round" };
+  if (kind === "gap") return drawGapMarker(parent, x, y);
+  if (kind === "below") {
+    return svgEl("path", Object.assign({ d: `M${x - 6},${y - 4} L${x + 6},${y - 4} L${x},${y + 6} Z`, fill: "var(--below)" }, ring), parent);
+  }
+  if (kind === "above") {
+    return svgEl("path", Object.assign({ d: `M${x - 6},${y + 4} L${x + 6},${y + 4} L${x},${y - 6} Z`, fill: "var(--above)" }, ring), parent);
+  }
+  return svgEl("circle", Object.assign({ cx: x, cy: y, r: 4, fill: "var(--series)" }, ring), parent);
+}
+
+/** Small hollow circle on the x axis for a night without a measurement. */
+function drawGapMarker(parent, x, y) {
+  return svgEl("circle", { cx: x, cy: y, r: 3, fill: "var(--surface)", stroke: "var(--ink-2)", "stroke-width": 1.5 }, parent);
+}
+
+/** Text symbol used beside status labels in HTML (same shapes as the chart markers). */
+function statusSymbol(status) {
+  return { below: "▼", above: "▲", within: "●", gap: "○" }[STATUS[status].mark];
+}
+
+/* ------------------------------------------------------------------ *
+ * Chart geometry                                                       *
+ * ------------------------------------------------------------------ */
+
+/** x and y scales for the current container width. Each night owns one day-wide slot. */
+function computeGeometry(width) {
+  const compact = width < 560;
+  const margin = { top: 28, right: compact ? 12 : 16, bottom: 32, left: compact ? 32 : 44 };
+  const height = compact ? 260 : 340;
+  const list = nights();
+  const firstDay = dayNumber(list[0].date);
+  const span = dayNumber(list[list.length - 1].date) - firstDay + 1;
+  const dayWidth = (width - margin.left - margin.right) / span;
+  const plotBottom = height - margin.bottom;
+
+  const values = [];
+  for (const n of list) {
+    for (const v of [n.rmssd_millis, n.lower_millis, n.upper_millis]) if (v !== null) values.push(v);
+  }
+  const { min, max, step } = niceDomain(Math.min(...values), Math.max(...values));
+
+  return {
+    width, height, margin, compact, firstDay, dayWidth, min, max, step, plotBottom,
+    x: iso => margin.left + (dayNumber(iso) - firstDay + 0.5) * dayWidth,
+    y: v => margin.top + (max - v) / (max - min) * (plotBottom - margin.top)
+  };
+}
+
+/** Rounds a value range outwards to clean 2/5/10/20 ms ticks, about five of them. */
+function niceDomain(low, high) {
+  const pad = (high - low) * 0.08 || 5;
+  const raw = (high - low + 2 * pad) / 5;
+  const step = [2, 5, 10, 20, 50].find(s => s >= raw) || 100;
+  return { min: Math.max(0, Math.floor((low - pad) / step) * step), max: Math.ceil((high + pad) / step) * step, step };
+}
+
+/** Splits nights into runs of consecutive calendar days for which keep(night) holds. */
+function runs(keep) {
+  const result = [];
+  let current = [];
+  nights().forEach((night, i) => {
+    const previous = nights()[i - 1];
+    const consecutive = previous && dayNumber(night.date) - dayNumber(previous.date) === 1;
+    if (!keep(night) || !consecutive) {
+      if (current.length) result.push(current);
+      current = [];
+    }
+    if (keep(night)) current.push(night);
+  });
+  if (current.length) result.push(current);
+  return result;
+}
+
+/* ------------------------------------------------------------------ *
+ * Chart drawing, back to front                                         *
+ * ------------------------------------------------------------------ */
+
+function renderChart() {
+  const svg = document.getElementById("chart");
+  const g = computeGeometry(document.getElementById("chart-wrap").clientWidth);
+  chartGeometry = g;
+  svg.replaceChildren();
+  svg.setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
+  svg.setAttribute("height", g.height);
+
+  drawLearningPeriods(svg, g);
+  drawYAxis(svg, g);
+  drawSelectionColumns(svg, g);
+  drawNormalRange(svg, g);
+  drawPreviousRange(svg, g);
+  drawRmssdLine(svg, g);
+  drawNightMarkers(svg, g);
+  drawXAxis(svg, g);
+  drawSelectionRings(svg, g);
+  drawCrosshair(svg, g);
+}
+
+/** Learning nights, plus unmeasured nights inside a learning period (they have no baseline either). */
+const isLearning = n => n.status === "BASELINE_LEARNING" || (n.status === "NO_MEASUREMENT" && n.typical_millis === null);
+
+/** Grey wash over the learning periods, labelled where there is room. */
+function drawLearningPeriods(svg, g) {
+  const layer = svgEl("g", {}, svg);
+  for (const run of runs(isLearning)) {
+    const x0 = g.x(run[0].date) - g.dayWidth / 2;
+    const x1 = g.x(run[run.length - 1].date) + g.dayWidth / 2;
+    svgEl("rect", { x: x0, y: g.margin.top - 20, width: x1 - x0, height: g.plotBottom - g.margin.top + 20, fill: "var(--learning)" }, layer);
+    if (x1 - x0 > 60) {
+      svgEl("text", { x: x0 + 4, y: g.margin.top - 8 }, layer).textContent = x1 - x0 > 140 ? "Learning your baseline" : "Learning";
+    }
+  }
+}
+
+function drawYAxis(svg, g) {
+  const layer = svgEl("g", {}, svg);
+  for (let v = g.min; v <= g.max + 1e-9; v += g.step) {
+    const y = g.y(v);
+    svgEl("line", { x1: g.margin.left, x2: g.width - g.margin.right, y1: y, y2: y, stroke: "var(--grid)", "stroke-width": 1 }, layer);
+    svgEl("text", { x: g.margin.left - 6, y: y + 4, "text-anchor": "end" }, layer).textContent = v;
+  }
+  svgEl("text", { x: g.margin.left - 6, y: g.margin.top - 8, "text-anchor": "end" }, layer).textContent = "ms";
+  // The x axis line is drawn here, early, so that gap markers can sit on top of it.
+  svgEl("line", { x1: g.margin.left, x2: g.width - g.margin.right, y1: g.plotBottom, y2: g.plotBottom, stroke: "var(--axis)", "stroke-width": 1 }, layer);
+}
+
+/** Stepped band from lower to upper, and the dashed typical value, where the baseline exists. */
+function drawNormalRange(svg, g) {
+  const layer = svgEl("g", {}, svg);
+  const left = n => g.x(n.date) - g.dayWidth / 2;
+  const right = n => g.x(n.date) + g.dayWidth / 2;
+  const steps = (run, key) => run.map((n, i) =>
+    (i === 0 ? "M" : "L") + left(n) + "," + g.y(n[key]) + " L" + right(n) + "," + g.y(n[key])).join(" ");
+
+  for (const run of runs(n => n.lower_millis !== null)) {
+    const back = run.slice().reverse().map(n =>
+      "L" + right(n) + "," + g.y(n.lower_millis) + " L" + left(n) + "," + g.y(n.lower_millis)).join(" ");
+    svgEl("path", { d: steps(run, "upper_millis") + " " + back + " Z", fill: "var(--band)" }, layer);
+    svgEl("path", { d: steps(run, "typical_millis"), fill: "none", stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, layer);
+  }
+}
+
+function drawRmssdLine(svg, g) {
+  for (const run of runs(n => n.rmssd_millis !== null)) {
+    const d = run.map((n, i) => (i === 0 ? "M" : "L") + g.x(n.date) + "," + g.y(n.rmssd_millis)).join(" ");
+    svgEl("path", { d, fill: "none", stroke: "var(--series)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  }
+}
+
+function drawNightMarkers(svg, g) {
+  const layer = svgEl("g", {}, svg);
+  for (const n of nights()) {
+    if (n.rmssd_millis === null) drawGapMarker(layer, g.x(n.date), g.plotBottom);
+    else drawMarker(layer, STATUS[n.status].mark, g.x(n.date), g.y(n.rmssd_millis));
+  }
+}
+
+function drawXAxis(svg, g) {
+  const labels = svgEl("g", {}, svg);
+  const interval = [1, 2, 7, 14, 28].find(days => days * g.dayWidth >= (g.compact ? 60 : 72)) || 56;
+  for (const n of nights()) {
+    if ((dayNumber(n.date) - g.firstDay) % interval !== 0) continue;
+    const x = g.x(n.date);
+    svgEl("line", { x1: x, x2: x, y1: g.plotBottom, y2: g.plotBottom + 4, stroke: "var(--axis)" }, labels);
+    svgEl("text", { x, y: g.plotBottom + 18, "text-anchor": anchorFor(x, g) }, labels).textContent = shortDate(n.date);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Selection: the key visual of the explanation feature.                *
+ * The compared-with night is ringed, and its range is redrawn as a     *
+ * dashed box over tonight, so "the status changed because your range *
+ * moved" can be seen: tonight's marker against the old box and the    *
+ * new band.                                                            *
+ * ------------------------------------------------------------------ */
+
+function selectedNight() { return state.selected === null ? null : nights()[state.selected]; }
+
+function comparedNight(night) {
+  const index = night && night.compared_with_date ? nightByDate(night.compared_with_date) : -1;
+  return index >= 0 ? nights()[index] : null;
+}
+
+function columnWidth(g) { return Math.max(g.dayWidth, 10); }
+
+/** A light blue column with a thin outline: solid for the selected night, dashed for the compared one. */
+function drawSelectionColumns(svg, g) {
+  const night = selectedNight();
+  if (!night) return;
+  const compared = comparedNight(night);
+  for (const [n, dash] of [[night, "none"], [compared, "3 2"]]) {
+    if (!n) continue;
+    const w = columnWidth(g);
+    svgEl("rect", {
+      x: g.x(n.date) - w / 2, y: g.margin.top, width: w, height: g.plotBottom - g.margin.top,
+      fill: "var(--column-tint)", stroke: "var(--column-outline)", "stroke-width": 1, "stroke-dasharray": dash
+    }, svg);
+  }
+}
+
+function drawPreviousRange(svg, g) {
+  const night = selectedNight();
+  const compared = comparedNight(night);
+  if (!compared || !night.status_on_previous_baseline || compared.lower_millis === null) return;
+  const width = Math.max(g.dayWidth * 1.6, 14);
+  svgEl("rect", {
+    x: g.x(night.date) - width / 2, y: g.y(compared.upper_millis), width,
+    height: g.y(compared.lower_millis) - g.y(compared.upper_millis),
+    fill: "none", stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "4 3", rx: 2
+  }, svg);
+}
+
+function drawSelectionRings(svg, g) {
+  const night = selectedNight();
+  if (!night) return;
+  const compared = comparedNight(night);
+  ringNight(svg, g, night, null);
+  if (compared) ringNight(svg, g, compared, "3 2");
+  labelColumns(svg, g, night, compared);
+}
+
+function ringNight(svg, g, night, dash) {
+  const y = night.rmssd_millis === null ? g.plotBottom : g.y(night.rmssd_millis);
+  const ring = svgEl("circle", { cx: g.x(night.date), cy: y, r: 10, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }, svg);
+  if (dash) ring.setAttribute("stroke-dasharray", dash);
+}
+
+/** Labels at the top of the highlighted columns, each over its own night.
+ *  When the two columns are close, the labels go on two rows instead of side by side. */
+function labelColumns(svg, g, night, compared) {
+  const y = g.margin.top + 12;
+  const x = g.x(night.date);
+  if (compared) {
+    const cx = g.x(compared.date);
+    columnLabel(svg, cx, y, "compared with", anchorFor(cx, g));
+    columnLabel(svg, x, x - cx < 110 ? y + 14 : y, "selected", anchorFor(x, g));
+  } else {
+    columnLabel(svg, x, y, "selected", anchorFor(x, g));
+  }
+}
+
+/** A text label with a surface-coloured halo, so it stays legible over lines. */
+function columnLabel(svg, x, y, label, anchor) {
+  const text = svgEl("text", {
+    x, y, "text-anchor": anchor, class: "ink",
+    stroke: "var(--surface)", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
+  }, svg);
+  text.textContent = label;
+}
+
+/** Keeps labels near the plot edges inside the chart. */
+function anchorFor(x, g) {
+  if (x < g.margin.left + 36) return "start";
+  if (x > g.width - g.margin.right - 36) return "end";
+  return "middle";
+}
+
+function drawCrosshair(svg, g) {
+  svgEl("line", { id: "crosshair", x1: 0, x2: 0, y1: g.margin.top, y2: g.plotBottom, stroke: "var(--ink-2)", "stroke-width": 1, visibility: "hidden" }, svg);
+  // Transparent hit area over the whole plot: the pointer only needs to be nearest a date.
+  svgEl("rect", { x: g.margin.left, y: 0, width: g.width - g.margin.left - g.margin.right, height: g.height, fill: "transparent", style: "cursor:pointer" }, svg);
+}
+
+/* ------------------------------------------------------------------ *
+ * Hover, keyboard and tooltip                                          *
+ * ------------------------------------------------------------------ */
+
+/** Index of the night nearest to an x position in chart coordinates. */
+function nearestNight(x) {
+  const g = chartGeometry;
+  const day = g.firstDay + Math.floor((x - g.margin.left) / g.dayWidth);
+  let best = 0;
+  nights().forEach((n, i) => {
+    if (Math.abs(dayNumber(n.date) - day) < Math.abs(dayNumber(nights()[best].date) - day)) best = i;
+  });
+  return best;
+}
+
+function setActive(index) {
+  state.active = index;
+  const crosshair = document.getElementById("crosshair");
+  const tooltip = document.getElementById("tooltip");
+  if (index === null) {
+    crosshair.setAttribute("visibility", "hidden");
+    tooltip.hidden = true;
+    return;
+  }
+  const night = nights()[index];
+  const x = chartGeometry.x(night.date);
+  crosshair.setAttribute("x1", x);
+  crosshair.setAttribute("x2", x);
+  crosshair.setAttribute("visibility", "visible");
+  fillTooltip(tooltip, night);
+  positionTooltip(tooltip, x);
+}
+
+function fillTooltip(tooltip, night) {
+  tooltip.replaceChildren();
+  htmlEl("div", shortDate(night.date), tooltip, "tt-date");
+  htmlEl("div", night.rmssd_millis === null ? "Not measured" : ms(night.rmssd_millis), tooltip, "tt-value");
+  if (night.rmssd_millis !== null) htmlEl("div", statusSymbol(night.status) + " " + STATUS[night.status].label, tooltip);
+  if (night.lower_millis !== null) {
+    htmlEl("div", "Range " + range(night), tooltip, "tt-row");
+    htmlEl("div", "Typical " + ms(night.typical_millis), tooltip, "tt-row");
+  }
+}
+
+/** Beside the crosshair, flipped to the left near the right edge. */
+function positionTooltip(tooltip, x) {
+  tooltip.hidden = false;
+  const wrapWidth = document.getElementById("chart-wrap").clientWidth;
+  const tipWidth = tooltip.offsetWidth;
+  const left = x + 14 + tipWidth > wrapWidth ? x - 14 - tipWidth : x + 14;
+  tooltip.style.transform = `translate(${Math.max(0, left)}px, ${chartGeometry.margin.top}px)`;
+}
+
+function svgPointX(event) {
+  const box = document.getElementById("chart").getBoundingClientRect();
+  return (event.clientX - box.left) * (chartGeometry.width / box.width);
+}
+
+function attachChartEvents() {
+  const svg = document.getElementById("chart");
+  svg.addEventListener("pointermove", event => setActive(nearestNight(svgPointX(event))));
+  svg.addEventListener("pointerleave", () => setActive(document.activeElement === svg ? state.cursor : null));
+  svg.addEventListener("click", event => select(nearestNight(svgPointX(event))));
+  svg.addEventListener("focus", () => {
+    state.cursor = state.selected ?? nights().length - 1;
+    setActive(state.cursor);
+  });
+  svg.addEventListener("blur", () => setActive(null));
+  svg.addEventListener("keydown", onChartKey);
+}
+
+function onChartKey(event) {
+  const last = nights().length - 1;
+  const current = state.cursor ?? state.selected ?? last;
+  const moves = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last };
+  if (event.key in moves) {
+    event.preventDefault();
+    state.cursor = Math.min(last, Math.max(0, moves[event.key]));
+    setActive(state.cursor);
+    announce(nights()[state.cursor]);
+  } else if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    select(current);
+  }
+}
+
+/** Screen-reader text for the night under the keyboard cursor. */
+function announce(night) {
+  const value = night.rmssd_millis === null ? "not measured" : ms(night.rmssd_millis) + ", " + STATUS[night.status].label;
+  document.getElementById("chart-live").textContent = shortDate(night.date) + ": " + value;
+}
+
+/* ------------------------------------------------------------------ *
+ * Detail panel                                                         *
+ * ------------------------------------------------------------------ */
+
+function select(index) {
+  state.selected = index;
+  state.cursor = index;
+  // If the crosshair is showing (hover or keyboard), it moves to the selected night.
+  const active = state.active === null ? null : index;
+  renderChart();
+  if (active !== null) setActive(active);
+  renderDetail();
+  markTableRow();
+}
+
+function renderDetail() {
+  const body = document.getElementById("detail-body");
+  body.replaceChildren();
+  const night = selectedNight();
+
+  htmlEl("div", longDate(night.date), body, "detail-date");
+  const statusLine = htmlEl("div", null, body, "status-line");
+  statusLine.appendChild(legendMarker(STATUS[night.status].mark));
+  htmlEl("span", STATUS[night.status].label, statusLine);
+
+  const facts = htmlEl("dl", null, body, "facts");
+  addFact(facts, "RMSSD", ms(night.rmssd_millis, 2));
+  addFact(facts, "Normal range", range(night, 2) + (onBoundary(night.rmssd_millis, night) ? BOUNDARY_NOTE : ""));
+  addFact(facts, "Typical value", ms(night.typical_millis));
+  addFact(facts, "Deviation", deviationText(night.relative_deviation));
+  const compared = comparedNight(night);
+  if (compared) {
+    addFact(facts, "Compared with", shortDate(compared.date) + ", " + STATUS[night.previous_status].short);
+    if (night.status_on_previous_baseline) {
+      addFact(facts, "On that night's range", range(compared, 2) + ": " + STATUS[night.status_on_previous_baseline].short +
+        (onBoundary(night.rmssd_millis, compared) ? BOUNDARY_NOTE : ""));
+    }
+  }
+
+  htmlEl("p", explain(night, scenarioParams()), body, "explanation");
+  const code = htmlEl("p", "Reason code ", body, "reason-code");
+  htmlEl("code", night.reason, code);
+}
+
+function addFact(list, term, value) {
+  htmlEl("dt", term, list);
+  htmlEl("dd", value, list);
+}
+
+/* ------------------------------------------------------------------ *
+ * Reason summary                                                       *
+ * ------------------------------------------------------------------ */
+
+function renderReasons() {
+  const list = document.getElementById("reasons");
+  list.replaceChildren();
+  state.reasonCursor = {};
+  for (const [code, info] of Object.entries(REASONS)) {
+    const matching = nights().map((n, i) => n.reason === code ? i : -1).filter(i => i >= 0);
+    const item = htmlEl("li", null, list);
+    const row = matching.length ? htmlEl("button", null, item) : htmlEl("div", null, item, "reason-row");
+    const name = htmlEl("span", info.label + " ", row);
+    htmlEl("code", code, name);
+    htmlEl("span", matching.length + (matching.length === 1 ? " night" : " nights"), row, "count");
+    htmlEl("small", info.help, row);
+    if (matching.length) {
+      row.type = "button";
+      row.addEventListener("click", () => selectNextWithReason(code, matching));
+    }
+  }
+}
+
+/** Repeated clicks on one reason step through its nights. */
+function selectNextWithReason(code, matching) {
+  const next = ((state.reasonCursor[code] ?? -1) + 1) % matching.length;
+  state.reasonCursor[code] = next;
+  select(matching[next]);
+}
+
+/* ------------------------------------------------------------------ *
+ * Table view: every value of the chart, without hover                  *
+ * ------------------------------------------------------------------ */
+
+const fixed2 = v => v === null ? "–" : v.toFixed(2);
+
+function renderTable() {
+  const region = document.getElementById("table-region");
+  region.replaceChildren();
+  const table = htmlEl("table", null, region);
+  htmlEl("caption", state.scenario.title + ": all nights", table, "visually-hidden");
+  const headRow = htmlEl("tr", null, htmlEl("thead", null, table));
+  const columns = [["Date"], ["RMSSD (ms)", "num"], ["Status"], ["Range (ms)", "num"], ["Typical (ms)", "num"],
+    ["Deviation", "num"], ["Reason"], ["Compared with"], ["On that range"]];
+  for (const [title, cls] of columns) htmlEl("th", title, headRow, cls).scope = "col";
+
+  const tbody = htmlEl("tbody", null, table);
+  nights().forEach((n, i) => {
+    const row = htmlEl("tr", null, tbody);
+    row.dataset.index = i;
+    const dateButton = htmlEl("button", n.date, htmlEl("td", null, row));
+    dateButton.type = "button";
+    dateButton.title = "Show this night above";
+    dateButton.addEventListener("click", () => select(i));
+    htmlEl("td", fixed2(n.rmssd_millis), row, "num");
+    htmlEl("td", statusSymbol(n.status) + " " + STATUS[n.status].short, row);
+    htmlEl("td", n.lower_millis === null ? "–" : fixed2(n.lower_millis) + "–" + fixed2(n.upper_millis), row, "num");
+    htmlEl("td", fixed2(n.typical_millis), row, "num");
+    htmlEl("td", n.relative_deviation === null ? "–" : (n.relative_deviation * 100).toFixed(0) + " %", row, "num");
+    htmlEl("td", n.reason, row);
+    htmlEl("td", n.compared_with_date || "–", row);
+    htmlEl("td", n.status_on_previous_baseline ? STATUS[n.status_on_previous_baseline].short : "–", row);
+  });
+  markTableRow();
+}
+
+function markTableRow() {
+  for (const row of document.querySelectorAll("#table-region tbody tr")) {
+    row.classList.toggle("is-selected", Number(row.dataset.index) === state.selected);
+  }
+}
+
+function attachTableToggle() {
+  const toggle = document.getElementById("table-toggle");
+  toggle.addEventListener("click", () => {
+    const region = document.getElementById("table-region");
+    const open = region.hidden;
+    region.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide table" : "Show as table";
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Legend, picker, notes                                                *
+ * ------------------------------------------------------------------ */
+
+/** A 22x14 SVG key, used in the legend and the detail panel. */
+function legendMarker(kind) {
+  const svg = svgEl("svg", { width: 22, height: 14, viewBox: "0 0 22 14", "aria-hidden": "true" });
+  switch (kind) {
+    case "line":
+      svgEl("line", { x1: 1, x2: 21, y1: 7, y2: 7, stroke: "var(--series)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+      drawMarker(svg, "within", 11, 7);
+      break;
+    case "band": svgEl("rect", { x: 1, y: 2, width: 20, height: 10, rx: 2, fill: "var(--band)" }, svg); break;
+    case "typical": svgEl("line", { x1: 1, x2: 21, y1: 7, y2: 7, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg); break;
+    case "learning": svgEl("rect", { x: 1, y: 1, width: 20, height: 12, rx: 2, fill: "var(--learning)", stroke: "var(--grid)" }, svg); break;
+    case "previous": svgEl("rect", { x: 6, y: 1, width: 10, height: 12, rx: 2, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg); break;
+    case "ring": svgEl("circle", { cx: 11, cy: 7, r: 5.5, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 }, svg); break;
+    default: drawMarker(svg, kind, 11, 7);
+  }
+  return svg;
+}
+
+function renderLegend() {
+  const items = [
+    ["line", "Overnight RMSSD"], ["band", "Your normal range"], ["typical", "Typical value"],
+    ["below", "Below your normal"], ["above", "Above your normal"], ["learning", "Learning period"],
+    ["gap", "Not measured"], ["ring", "Selected / compared-with night"], ["previous", "Compared-with night's range"]
+  ];
+  const legend = document.getElementById("legend");
+  for (const [kind, label] of items) {
+    const item = htmlEl("li", null, legend);
+    item.appendChild(legendMarker(kind));
+    htmlEl("span", label, item);
+  }
+  htmlEl("li", "A blank stretch with no markers: dates with no record at all, such as a long break.", legend);
+}
+
+/** A row of buttons on wide screens, a select on narrow ones (CSS shows one of them). */
+function renderPicker() {
+  const picker = document.getElementById("picker");
+  const select = document.getElementById("picker-select");
+  for (const scenario of data.scenarios) {
+    const button = htmlEl("button", scenario.title, picker);
+    button.type = "button";
+    button.dataset.id = scenario.id;
+    button.addEventListener("click", () => showScenario(scenario.id));
+    htmlEl("option", scenario.title, select).value = scenario.id;
+  }
+  select.addEventListener("change", () => showScenario(select.value));
+}
+
+function renderDataNote() {
+  const note = document.getElementById("data-note");
+  note.replaceChildren();
+  note.append((data.synthetic ? "Synthetic data (simulated nights), computed" : "Computed") +
+    " by the project's Python reference implementation (");
+  htmlEl("code", data.generated_by, note);
+  note.append(").");
+}
+
+function renderScenarioParams() {
+  const p = scenarioParams();
+  document.getElementById("scenario-params").textContent =
+    "Baseline window " + p.window_days + " days · " + p.min_baseline_nights + " measured nights to learn · " +
+    "normal range ±" + p.normal_range_width_sd + " SD of ln(RMSSD)";
+}
+
+/** The night shown first: the scenario's focus_date, else the first "range moved" night, else the last. */
+function defaultSelection() {
+  const focus = state.scenario.focus_date ? nightByDate(state.scenario.focus_date) : -1;
+  if (focus >= 0) return focus;
+  const moved = nights().findIndex(n => n.reason === "BASELINE_MOVED");
+  return moved >= 0 ? moved : nights().length - 1;
+}
+
+function showScenario(id) {
+  state.scenario = data.scenarios.find(s => s.id === id);
+  state.active = null;
+  for (const button of document.querySelectorAll("#picker button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.id === id));
+  }
+  document.getElementById("picker-select").value = id;
+  document.getElementById("scenario-description").textContent = state.scenario.description;
+  renderScenarioParams();
+  renderReasons();
+  renderTable();
+  select(defaultSelection());
+}
+
+function showMissingData() {
+  const note = document.getElementById("data-note");
+  note.textContent = "data.js was not found next to this page. Generate it as described in demo/README.md.";
+  note.classList.add("card", "error");
+}
+
+function init() {
+  if (!data || !data.scenarios || !data.scenarios.length) {
+    showMissingData();
+    return;
+  }
+  renderDataNote();
+  renderLegend();
+  renderPicker();
+  attachChartEvents();
+  attachTableToggle();
+  showScenario(data.scenarios[0].id);
+  new ResizeObserver(() => { renderChart(); setActive(null); }).observe(document.getElementById("chart-wrap"));
+}
+
+init();
+</script>
+</body>
+</html>
