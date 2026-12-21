@@ -8,6 +8,8 @@ dependencies = ["numpy>=2.0"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 plot = ["matplotlib>=3.8"]
+# Reading PhysioNet databases for docs/validation/; not needed by the algorithms or the tests.
+validation = ["wfdb>=4.1"]
 
 [build-system]
 requires = ["setuptools>=68"]

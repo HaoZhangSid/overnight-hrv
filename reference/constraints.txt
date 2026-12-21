@@ -3,3 +3,5 @@
 numpy==2.1.3
 pytest==8.4.2
 ruff==0.17.8
+# Not installed in CI (only the validation extra needs it); the version docs/validation/ used.
+wfdb==6.3.0

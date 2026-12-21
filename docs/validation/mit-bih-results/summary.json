@@ -1,0 +1,383 @@
+{
+  "database": "MIT-BIH Arrhythmia Database v1.0.0 (PhysioNet), reference annotations .atr",
+  "artifact_detection_params": {
+    "min_plausible_millis": 300.0,
+    "max_plausible_millis": 2000.0,
+    "relative_threshold": 0.2,
+    "window_radius": 5
+  },
+  "rmssd_params": {
+    "min_valid_pairs": 250,
+    "min_normal_ratio": 0.8
+  },
+  "excluded_records": {
+    "102": "paced rhythm: most beats are paced, so there are few NN intervals",
+    "104": "paced rhythm: most beats are paced, so there are few NN intervals",
+    "107": "paced rhythm: most beats are paced, so there are few NN intervals",
+    "217": "paced rhythm: most beats are paced, so there are few NN intervals"
+  },
+  "groups": {
+    "main": {
+      "records": [
+        "100",
+        "101",
+        "103",
+        "105",
+        "106",
+        "108",
+        "109",
+        "111",
+        "112",
+        "113",
+        "114",
+        "115",
+        "116",
+        "117",
+        "118",
+        "119",
+        "121",
+        "122",
+        "123",
+        "124",
+        "200",
+        "205",
+        "207",
+        "208",
+        "209",
+        "212",
+        "213",
+        "214",
+        "215",
+        "220",
+        "223",
+        "228",
+        "230",
+        "231",
+        "232",
+        "233",
+        "234"
+      ],
+      "pooled_detection": {
+        "true_positive": 8759,
+        "false_positive": 495,
+        "false_negative": 6176,
+        "true_negative": 68473,
+        "sensitivity": 0.586474723803147,
+        "specificity": 0.9928227583806983,
+        "positive_predictive_value": 0.9465096174627188
+      },
+      "per_record_sensitivity_median": {
+        "all_defined": 0.5454545454545454,
+        "at_least_10_positives": 0.639575702075702
+      },
+      "sensitivity_by_ectopic_class": {
+        "S": {
+          "intervals": 3129,
+          "sensitivity": 0.2579098753595398
+        },
+        "V": {
+          "intervals": 10556,
+          "sensitivity": 0.7529367184539598
+        },
+        "F": {
+          "intervals": 1569,
+          "sensitivity": 0.1491395793499044
+        },
+        "Q": {
+          "intervals": 21,
+          "sensitivity": 0.3333333333333333
+        }
+      },
+      "primary_reference": {
+        "absolute_relative_error": {
+          "raw": {
+            "count": 37,
+            "median": 1.0132892039251638,
+            "lower_quartile": 0.09561233218717365,
+            "upper_quartile": 3.665507982141876
+          },
+          "detector_ungated": {
+            "count": 37,
+            "median": 0.10692663693709886,
+            "lower_quartile": 0.02611917894227481,
+            "upper_quartile": 0.3219152426279828
+          },
+          "detector_ungated_on_returned": {
+            "count": 28,
+            "median": 0.10188794231374265,
+            "lower_quartile": 0.023463344597789246,
+            "upper_quartile": 0.2752240445557519
+          },
+          "detector_gated": {
+            "count": 28,
+            "median": 0.10188794231374265,
+            "lower_quartile": 0.023463344597789246,
+            "upper_quartile": 0.2752240445557519
+          }
+        },
+        "signed_relative_error_median": {
+          "raw": 1.0132892039251638,
+          "detector_ungated": 0.006617524115805335,
+          "detector_gated": 0.00021332715813546693
+        },
+        "returned_values_more_than_25_percent_off": {
+          "105": {
+            "relative_error": -0.49359963407423396,
+            "normal_ratio": 0.9665499805523142
+          },
+          "108": {
+            "relative_error": -0.26961017702270007,
+            "normal_ratio": 0.9511918274687855
+          },
+          "109": {
+            "relative_error": 0.3219152426279828,
+            "normal_ratio": 0.9893322797313315
+          },
+          "118": {
+            "relative_error": -0.45180960597960107,
+            "normal_ratio": 0.9486166007905138
+          },
+          "207": {
+            "relative_error": -0.8777552849150742,
+            "normal_ratio": 0.8875739644970414
+          },
+          "209": {
+            "relative_error": 0.2518245122332239,
+            "normal_ratio": 0.9547270306258322
+          },
+          "213": {
+            "relative_error": 0.7177655268679571,
+            "normal_ratio": 0.9830769230769231
+          },
+          "220": {
+            "relative_error": 0.2920656471549073,
+            "normal_ratio": 0.9506595017098193
+          },
+          "231": {
+            "relative_error": -0.5086128876355199,
+            "normal_ratio": 0.9828025477707006
+          }
+        }
+      },
+      "strict_reference": {
+        "absolute_relative_error": {
+          "raw": {
+            "count": 36,
+            "median": 1.284289406919723,
+            "lower_quartile": 0.08690983335345474,
+            "upper_quartile": 3.860215527063761
+          },
+          "detector_ungated": {
+            "count": 36,
+            "median": 0.09552868255264253,
+            "lower_quartile": 0.02084589587380249,
+            "upper_quartile": 0.29744358010642535
+          },
+          "detector_ungated_on_returned": {
+            "count": 28,
+            "median": 0.09552868255264253,
+            "lower_quartile": 0.02084589587380249,
+            "upper_quartile": 0.2593077124440045
+          },
+          "detector_gated": {
+            "count": 28,
+            "median": 0.09552868255264253,
+            "lower_quartile": 0.02084589587380249,
+            "upper_quartile": 0.2593077124440045
+          }
+        },
+        "signed_relative_error_median": {
+          "raw": 1.284289406919723,
+          "detector_ungated": 0.01906254443731251,
+          "detector_gated": 0.011004875662908089
+        },
+        "returned_values_more_than_25_percent_off": {
+          "105": {
+            "relative_error": -0.49819244878216457,
+            "normal_ratio": 0.9665499805523142
+          },
+          "108": {
+            "relative_error": -0.2693659090831466,
+            "normal_ratio": 0.9511918274687855
+          },
+          "109": {
+            "relative_error": 0.3219152426279828,
+            "normal_ratio": 0.9893322797313315
+          },
+          "118": {
+            "relative_error": 0.7372095331703363,
+            "normal_ratio": 0.9486166007905138
+          },
+          "209": {
+            "relative_error": 0.2559549802309572,
+            "normal_ratio": 0.9547270306258322
+          },
+          "213": {
+            "relative_error": 0.7177655268679571,
+            "normal_ratio": 0.9830769230769231
+          },
+          "220": {
+            "relative_error": 0.2920656471549073,
+            "normal_ratio": 0.9506595017098193
+          },
+          "231": {
+            "relative_error": -0.5086128876355199,
+            "normal_ratio": 0.9828025477707006
+          }
+        }
+      },
+      "strict_reference_without_noise_markers": {
+        "detector_ungated": {
+          "count": 36,
+          "median": 0.08032969714319307,
+          "lower_quartile": 0.018948202532527908,
+          "upper_quartile": 0.2744735234487736
+        }
+      },
+      "strict_reference_undefined": [
+        "232"
+      ],
+      "rmssd_withheld": {
+        "106": "TOO_MANY_ARTIFACTS",
+        "119": "TOO_MANY_ARTIFACTS",
+        "200": "TOO_MANY_ARTIFACTS",
+        "208": "TOO_MANY_ARTIFACTS",
+        "214": "TOO_MANY_ARTIFACTS",
+        "223": "TOO_MANY_ARTIFACTS",
+        "228": "TOO_MANY_ARTIFACTS",
+        "232": "TOO_MANY_ARTIFACTS",
+        "233": "TOO_MANY_ARTIFACTS"
+      },
+      "returned_count": 28
+    },
+    "atrial_fibrillation": {
+      "records": [
+        "201",
+        "202",
+        "203",
+        "210",
+        "219",
+        "221",
+        "222"
+      ],
+      "pooled_detection": {
+        "true_positive": 2398,
+        "false_positive": 3706,
+        "false_negative": 866,
+        "true_negative": 9816,
+        "sensitivity": 0.7346813725490197,
+        "specificity": 0.7259281171424345,
+        "positive_predictive_value": 0.39285714285714285
+      },
+      "per_record_sensitivity_median": {
+        "all_defined": 0.7596401028277635,
+        "at_least_10_positives": 0.7596401028277635
+      },
+      "sensitivity_by_ectopic_class": {
+        "S": {
+          "intervals": 770,
+          "sensitivity": 0.7792207792207793
+        },
+        "V": {
+          "intervals": 2479,
+          "sensitivity": 0.7269060104881
+        },
+        "F": {
+          "intervals": 30,
+          "sensitivity": 0.4
+        },
+        "Q": {
+          "intervals": 6,
+          "sensitivity": 0.6666666666666666
+        }
+      },
+      "primary_reference": {
+        "absolute_relative_error": {
+          "raw": {
+            "count": 7,
+            "median": 0.44515714983374255,
+            "lower_quartile": 0.25331249964109737,
+            "upper_quartile": 0.5037880727039088
+          },
+          "detector_ungated": {
+            "count": 7,
+            "median": 0.605610107601538,
+            "lower_quartile": 0.5148586523391742,
+            "upper_quartile": 0.6196596098535606
+          },
+          "detector_ungated_on_returned": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          },
+          "detector_gated": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          }
+        },
+        "signed_relative_error_median": {
+          "raw": 0.44515714983374255,
+          "detector_ungated": -0.605610107601538,
+          "detector_gated": null
+        },
+        "returned_values_more_than_25_percent_off": {}
+      },
+      "strict_reference": {
+        "absolute_relative_error": {
+          "raw": {
+            "count": 7,
+            "median": 0.4775881423914616,
+            "lower_quartile": 0.38162897756573555,
+            "upper_quartile": 0.5444404644197763
+          },
+          "detector_ungated": {
+            "count": 7,
+            "median": 0.4932586557530918,
+            "lower_quartile": 0.4436986066670343,
+            "upper_quartile": 0.6121895136331126
+          },
+          "detector_ungated_on_returned": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          },
+          "detector_gated": {
+            "count": 0,
+            "median": null,
+            "lower_quartile": null,
+            "upper_quartile": null
+          }
+        },
+        "signed_relative_error_median": {
+          "raw": 0.4775881423914616,
+          "detector_ungated": -0.4932586557530918,
+          "detector_gated": null
+        },
+        "returned_values_more_than_25_percent_off": {}
+      },
+      "strict_reference_without_noise_markers": {
+        "detector_ungated": {
+          "count": 7,
+          "median": 0.4886849421608401,
+          "lower_quartile": 0.4436986066670343,
+          "upper_quartile": 0.612239008785815
+        }
+      },
+      "strict_reference_undefined": [],
+      "rmssd_withheld": {
+        "201": "TOO_MANY_ARTIFACTS",
+        "202": "TOO_MANY_ARTIFACTS",
+        "203": "TOO_MANY_ARTIFACTS",
+        "210": "TOO_MANY_ARTIFACTS",
+        "219": "TOO_MANY_ARTIFACTS",
+        "221": "TOO_MANY_ARTIFACTS",
+        "222": "TOO_MANY_ARTIFACTS"
+      },
+      "returned_count": 0
+    }
+  }
+}
