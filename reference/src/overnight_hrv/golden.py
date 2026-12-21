@@ -16,10 +16,18 @@ import numpy as np
 
 from overnight_hrv.artifacts import ArtifactDetectionParams, detect_artifacts
 from overnight_hrv.baseline import (
+    BaselineAssessment,
     BaselineParams,
+    BaselineStatus,
     NightlyRmssd,
     assess_baseline,
     distance_to_nearest_boundary,
+)
+from overnight_hrv.explanation import (
+    ExplanationReason,
+    StatusExplanation,
+    distance_to_previous_boundary,
+    explain_status_changes,
 )
 from overnight_hrv.rmssd import RmssdParams, calculate_rmssd
 from overnight_hrv.synthetic import (
@@ -282,12 +290,98 @@ def build_baseline_vectors() -> dict[str, Any]:
     }
 
 
+# Status explanation ---------------------------------------------------------------------------
+
+
+def _explanation_inputs() -> list[tuple[str, list[NightlyRmssd], BaselineParams]]:
+    four = BaselineParams(min_baseline_nights=4)
+    spec_start = date(2027, 3, 1)
+    reused = [(f"baseline case: {name}", n, p) for name, n, p in _baseline_inputs()]
+    return [
+        *reused,
+        (
+            "status explanation spec worked example",
+            _consecutive_nights([50, 40, 45, 60, 35, 38, None, 33, 44], start=spec_start),
+            four,
+        ),
+        (
+            "below to above, within on the old range",
+            _consecutive_nights([50, 40, 45, 60, 35, 56.5], start=spec_start),
+            four,
+        ),
+        (
+            "below to within, above on the old range",
+            _consecutive_nights([50, 40, 45, 60, 26, 58], start=spec_start),
+            four,
+        ),
+    ]
+
+
+def build_explanation_vectors() -> dict[str, Any]:
+    cases = []
+    reason_counts = dict.fromkeys(ExplanationReason, 0)
+    for name, nights, params in _explanation_inputs():
+        assessments = assess_baseline(nights, params)
+        explanations = explain_status_changes(assessments)
+        by_date = {a.date: a for a in assessments}
+        for assessment, explanation in zip(assessments, explanations, strict=True):
+            distances = [distance_to_nearest_boundary(assessment)]
+            if explanation.compared_with_date is not None:
+                previous = by_date[explanation.compared_with_date]
+                distances.append(distance_to_previous_boundary(assessment, previous))
+            if any(d is not None and d < BOUNDARY_CLEARANCE for d in distances):
+                raise ValueError(f"Case {name!r}, {assessment.date}: too close to a range boundary")
+            reason_counts[explanation.reason] += 1
+        cases.append(
+            {
+                "name": name,
+                "params": dataclasses.asdict(params),
+                "nights": [
+                    {"date": n.date.isoformat(), "rmssd_millis": n.rmssd_millis} for n in nights
+                ],
+                "expected": [
+                    _explanation_fields(a, e)
+                    for a, e in zip(assessments, explanations, strict=True)
+                ],
+            }
+        )
+    missing = [str(reason) for reason, count in reason_counts.items() if count == 0]
+    if missing:
+        raise ValueError(f"No golden case produces the reasons {missing}")
+    return {
+        "description": "Status explanation, see docs/spec/status-explanation.md",
+        "spec_version": 1,
+        "generated_by": GENERATED_BY,
+        "reason_counts": {str(reason): count for reason, count in reason_counts.items()},
+        "cases": cases,
+    }
+
+
+def _explanation_fields(
+    assessment: BaselineAssessment, explanation: StatusExplanation
+) -> dict[str, str | None]:
+    compared_with = explanation.compared_with_date
+    return {
+        "date": explanation.date.isoformat(),
+        "status": str(assessment.status),
+        "reason": str(explanation.reason),
+        "compared_with_date": None if compared_with is None else compared_with.isoformat(),
+        "previous_status": _optional_str(explanation.previous_status),
+        "status_on_previous_baseline": _optional_str(explanation.status_on_previous_baseline),
+    }
+
+
+def _optional_str(status: BaselineStatus | None) -> str | None:
+    return None if status is None else str(status)
+
+
 # Files ----------------------------------------------------------------------------------------
 
 GOLDEN_FILES: dict[str, Callable[[], dict[str, Any]]] = {
     "artifact-detection.json": build_artifact_detection_vectors,
     "rmssd.json": build_rmssd_vectors,
     "baseline.json": build_baseline_vectors,
+    "explanation.json": build_explanation_vectors,
 }
 
 

@@ -1,0 +1,3254 @@
+{
+  "description": "Status explanation, see docs/spec/status-explanation.md",
+  "spec_version": 1,
+  "generated_by": "python -m overnight_hrv.golden",
+  "reason_counts": {
+    "NOT_MEASURED": 17,
+    "STILL_LEARNING": 64,
+    "FIRST_COMPARISON": 11,
+    "UNCHANGED": 67,
+    "VALUE_MOVED": 92,
+    "BASELINE_MOVED": 4,
+    "VALUE_AND_BASELINE_MOVED": 3
+  },
+  "cases": [
+    {
+      "name": "baseline case: empty",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [],
+      "expected": []
+    },
+    {
+      "name": "baseline case: spec worked example",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 48.0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "WITHIN_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        }
+      ]
+    },
+    {
+      "name": "baseline case: spec low night",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 35.0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BELOW_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        }
+      ]
+    },
+    {
+      "name": "baseline case: spec missing night",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": null
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        }
+      ]
+    },
+    {
+      "name": "baseline case: cold start",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 45.888
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 47.509
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 42.941
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 41.845
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 38.372
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 48.637
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 45.06
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 45.747
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 42.266
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 49.639
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 48.527
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 44.564
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "WITHIN_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-08",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-10",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-09",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-11",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-10",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-12",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-11",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        }
+      ]
+    },
+    {
+      "name": "baseline case: gap longer than the window",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 41.071
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 41.31
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 42.355
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 47.854
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 41.414
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 41.454
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 43.609
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 50.284
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 41.815
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 42.56
+        },
+        {
+          "date": "2026-04-20",
+          "rmssd_millis": 40.777
+        },
+        {
+          "date": "2026-04-21",
+          "rmssd_millis": 45.972
+        },
+        {
+          "date": "2026-04-22",
+          "rmssd_millis": 44.975
+        },
+        {
+          "date": "2026-04-23",
+          "rmssd_millis": 46.842
+        },
+        {
+          "date": "2026-04-24",
+          "rmssd_millis": 40.469
+        },
+        {
+          "date": "2026-04-25",
+          "rmssd_millis": 49.17
+        },
+        {
+          "date": "2026-04-26",
+          "rmssd_millis": 45.339
+        },
+        {
+          "date": "2026-04-27",
+          "rmssd_millis": 40.976
+        },
+        {
+          "date": "2026-04-28",
+          "rmssd_millis": 40.367
+        },
+        {
+          "date": "2026-04-29",
+          "rmssd_millis": 40.534
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "ABOVE_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-08",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-10",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-09",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-20",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-21",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-22",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-23",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-24",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-25",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-26",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-27",
+          "status": "BELOW_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-28",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-27",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-29",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-28",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        }
+      ]
+    },
+    {
+      "name": "baseline case: sustained drop",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 45.691
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 42.72
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 46.721
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 47.167
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 40.817
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 42.163
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 45.289
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 44.294
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 44.962
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 43.121
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 47.023
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 46.785
+        },
+        {
+          "date": "2026-03-13",
+          "rmssd_millis": 45.149
+        },
+        {
+          "date": "2026-03-14",
+          "rmssd_millis": 47.609
+        },
+        {
+          "date": "2026-03-15",
+          "rmssd_millis": 46.064
+        },
+        {
+          "date": "2026-03-16",
+          "rmssd_millis": 43.108
+        },
+        {
+          "date": "2026-03-17",
+          "rmssd_millis": 45.837
+        },
+        {
+          "date": "2026-03-18",
+          "rmssd_millis": 42.893
+        },
+        {
+          "date": "2026-03-19",
+          "rmssd_millis": 47.021
+        },
+        {
+          "date": "2026-03-20",
+          "rmssd_millis": 44.888
+        },
+        {
+          "date": "2026-03-21",
+          "rmssd_millis": 44.586
+        },
+        {
+          "date": "2026-03-22",
+          "rmssd_millis": 43.494
+        },
+        {
+          "date": "2026-03-23",
+          "rmssd_millis": 47.837
+        },
+        {
+          "date": "2026-03-24",
+          "rmssd_millis": 44.654
+        },
+        {
+          "date": "2026-03-25",
+          "rmssd_millis": 44.047
+        },
+        {
+          "date": "2026-03-26",
+          "rmssd_millis": 44.215
+        },
+        {
+          "date": "2026-03-27",
+          "rmssd_millis": 46.214
+        },
+        {
+          "date": "2026-03-28",
+          "rmssd_millis": 45.83
+        },
+        {
+          "date": "2026-03-29",
+          "rmssd_millis": 45.938
+        },
+        {
+          "date": "2026-03-30",
+          "rmssd_millis": 45.98
+        },
+        {
+          "date": "2026-03-31",
+          "rmssd_millis": 50.086
+        },
+        {
+          "date": "2026-04-01",
+          "rmssd_millis": 44.095
+        },
+        {
+          "date": "2026-04-02",
+          "rmssd_millis": 43.862
+        },
+        {
+          "date": "2026-04-03",
+          "rmssd_millis": 43.206
+        },
+        {
+          "date": "2026-04-04",
+          "rmssd_millis": 46.408
+        },
+        {
+          "date": "2026-04-05",
+          "rmssd_millis": 33.329
+        },
+        {
+          "date": "2026-04-06",
+          "rmssd_millis": 31.321
+        },
+        {
+          "date": "2026-04-07",
+          "rmssd_millis": 30.204
+        },
+        {
+          "date": "2026-04-08",
+          "rmssd_millis": 30.228
+        },
+        {
+          "date": "2026-04-09",
+          "rmssd_millis": 32.542
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "WITHIN_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-08",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-10",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-09",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-11",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-10",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-12",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-11",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-13",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-12",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-14",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-13",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-15",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-14",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-16",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-15",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-17",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-16",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-18",
+          "status": "BELOW_NORMAL",
+          "reason": "BASELINE_MOVED",
+          "compared_with_date": "2026-03-17",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-19",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-18",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-20",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-19",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-21",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-20",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-22",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-21",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-23",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-22",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-24",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-23",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-25",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-24",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-26",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-25",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-27",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-26",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-28",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-27",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-29",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-28",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-30",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-29",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-31",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-30",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-01",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-31",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-02",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-01",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-03",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-02",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-04",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-03",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-05",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-04",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-06",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-05",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-07",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-06",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-08",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-07",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-09",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-08",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        }
+      ]
+    },
+    {
+      "name": "baseline case: stable history with missing nights",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 7,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 45.37
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 46.192
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 49.283
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 48.067
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 47.133
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 43.655
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 41.478
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 46.375
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 43.194
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 48.079
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 45.767
+        },
+        {
+          "date": "2026-03-13",
+          "rmssd_millis": 42.395
+        },
+        {
+          "date": "2026-03-14",
+          "rmssd_millis": 45.974
+        },
+        {
+          "date": "2026-03-15",
+          "rmssd_millis": 47.627
+        },
+        {
+          "date": "2026-03-16",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-17",
+          "rmssd_millis": 42.269
+        },
+        {
+          "date": "2026-03-18",
+          "rmssd_millis": 45.954
+        },
+        {
+          "date": "2026-03-19",
+          "rmssd_millis": 46.304
+        },
+        {
+          "date": "2026-03-20",
+          "rmssd_millis": 48.067
+        },
+        {
+          "date": "2026-03-21",
+          "rmssd_millis": 47.676
+        },
+        {
+          "date": "2026-03-22",
+          "rmssd_millis": 41.846
+        },
+        {
+          "date": "2026-03-23",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-24",
+          "rmssd_millis": 47.234
+        },
+        {
+          "date": "2026-03-25",
+          "rmssd_millis": 39.285
+        },
+        {
+          "date": "2026-03-26",
+          "rmssd_millis": 47.887
+        },
+        {
+          "date": "2026-03-27",
+          "rmssd_millis": 42.077
+        },
+        {
+          "date": "2026-03-28",
+          "rmssd_millis": 43.507
+        },
+        {
+          "date": "2026-03-29",
+          "rmssd_millis": 50.508
+        },
+        {
+          "date": "2026-03-30",
+          "rmssd_millis": 44.768
+        },
+        {
+          "date": "2026-03-31",
+          "rmssd_millis": 43.926
+        },
+        {
+          "date": "2026-04-01",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-02",
+          "rmssd_millis": 44.663
+        },
+        {
+          "date": "2026-04-03",
+          "rmssd_millis": 42.802
+        },
+        {
+          "date": "2026-04-04",
+          "rmssd_millis": 45.909
+        },
+        {
+          "date": "2026-04-05",
+          "rmssd_millis": 53.389
+        },
+        {
+          "date": "2026-04-06",
+          "rmssd_millis": 48.435
+        },
+        {
+          "date": "2026-04-07",
+          "rmssd_millis": 46.604
+        },
+        {
+          "date": "2026-04-08",
+          "rmssd_millis": 45.936
+        },
+        {
+          "date": "2026-04-09",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-10",
+          "rmssd_millis": 47.304
+        },
+        {
+          "date": "2026-04-11",
+          "rmssd_millis": 42.019
+        },
+        {
+          "date": "2026-04-12",
+          "rmssd_millis": 46.863
+        },
+        {
+          "date": "2026-04-13",
+          "rmssd_millis": 45.188
+        },
+        {
+          "date": "2026-04-14",
+          "rmssd_millis": 51.621
+        },
+        {
+          "date": "2026-04-15",
+          "rmssd_millis": 44.247
+        },
+        {
+          "date": "2026-04-16",
+          "rmssd_millis": 49.74
+        },
+        {
+          "date": "2026-04-17",
+          "rmssd_millis": 41.026
+        },
+        {
+          "date": "2026-04-18",
+          "rmssd_millis": 46.141
+        },
+        {
+          "date": "2026-04-19",
+          "rmssd_millis": 42.51
+        },
+        {
+          "date": "2026-04-20",
+          "rmssd_millis": 41.95
+        },
+        {
+          "date": "2026-04-21",
+          "rmssd_millis": 47.918
+        },
+        {
+          "date": "2026-04-22",
+          "rmssd_millis": 41.596
+        },
+        {
+          "date": "2026-04-23",
+          "rmssd_millis": 44.506
+        },
+        {
+          "date": "2026-04-24",
+          "rmssd_millis": 42.543
+        },
+        {
+          "date": "2026-04-25",
+          "rmssd_millis": 46.448
+        },
+        {
+          "date": "2026-04-26",
+          "rmssd_millis": 46.011
+        },
+        {
+          "date": "2026-04-27",
+          "rmssd_millis": 37.844
+        },
+        {
+          "date": "2026-04-28",
+          "rmssd_millis": 47.597
+        },
+        {
+          "date": "2026-04-29",
+          "rmssd_millis": 42.859
+        },
+        {
+          "date": "2026-04-30",
+          "rmssd_millis": 52.841
+        },
+        {
+          "date": "2026-05-01",
+          "rmssd_millis": 48.299
+        },
+        {
+          "date": "2026-05-02",
+          "rmssd_millis": 48.579
+        },
+        {
+          "date": "2026-05-03",
+          "rmssd_millis": 37.28
+        },
+        {
+          "date": "2026-05-04",
+          "rmssd_millis": 51.778
+        },
+        {
+          "date": "2026-05-05",
+          "rmssd_millis": 45.242
+        },
+        {
+          "date": "2026-05-06",
+          "rmssd_millis": 40.554
+        },
+        {
+          "date": "2026-05-07",
+          "rmssd_millis": 46.212
+        },
+        {
+          "date": "2026-05-08",
+          "rmssd_millis": 49.927
+        },
+        {
+          "date": "2026-05-09",
+          "rmssd_millis": 39.777
+        },
+        {
+          "date": "2026-05-10",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-11",
+          "rmssd_millis": 43.953
+        },
+        {
+          "date": "2026-05-12",
+          "rmssd_millis": 43.128
+        },
+        {
+          "date": "2026-05-13",
+          "rmssd_millis": 43.618
+        },
+        {
+          "date": "2026-05-14",
+          "rmssd_millis": 42.257
+        },
+        {
+          "date": "2026-05-15",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-16",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-17",
+          "rmssd_millis": 48.907
+        },
+        {
+          "date": "2026-05-18",
+          "rmssd_millis": 50.297
+        },
+        {
+          "date": "2026-05-19",
+          "rmssd_millis": 43.959
+        },
+        {
+          "date": "2026-05-20",
+          "rmssd_millis": 49.037
+        },
+        {
+          "date": "2026-05-21",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-22",
+          "rmssd_millis": 47.375
+        },
+        {
+          "date": "2026-05-23",
+          "rmssd_millis": 41.368
+        },
+        {
+          "date": "2026-05-24",
+          "rmssd_millis": 43.132
+        },
+        {
+          "date": "2026-05-25",
+          "rmssd_millis": 47.248
+        },
+        {
+          "date": "2026-05-26",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-05-27",
+          "rmssd_millis": 46.822
+        },
+        {
+          "date": "2026-05-28",
+          "rmssd_millis": 40.224
+        },
+        {
+          "date": "2026-05-29",
+          "rmssd_millis": 42.631
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-09",
+          "status": "WITHIN_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-10",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-09",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-11",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-10",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-12",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-11",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-13",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-12",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-14",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-13",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-15",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-14",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-16",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-17",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-15",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-18",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-17",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-19",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-18",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-20",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-19",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-21",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-20",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-22",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-21",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-23",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-24",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-22",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-25",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-24",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-26",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-25",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-27",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-26",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-28",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-27",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-29",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-28",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-30",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-29",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-31",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-30",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-01",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-02",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-31",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-03",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-02",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-04",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-03",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-05",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-04",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-06",
+          "status": "WITHIN_NORMAL",
+          "reason": "BASELINE_MOVED",
+          "compared_with_date": "2026-04-05",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-07",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-06",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-08",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-07",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-09",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-10",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-08",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-11",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-10",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-12",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-11",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-13",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-12",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-14",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-13",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-15",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-14",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-16",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-15",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-17",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-16",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-18",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-17",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-19",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-18",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-20",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-19",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-21",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-20",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-22",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-21",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-23",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-22",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-24",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-23",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-25",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-24",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-26",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-25",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-27",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-26",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-28",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-27",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-29",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-28",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-30",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-29",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-05-01",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-30",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-05-02",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-01",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-03",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-02",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-05-04",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-03",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-05-05",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-04",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-05-06",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-05",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-05-07",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-06",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-05-08",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-07",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-05-09",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-08",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-05-10",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-11",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-09",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-05-12",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-11",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-13",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-12",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-14",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-13",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-15",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-16",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-17",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-14",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-05-18",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-17",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-19",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-18",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-05-20",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-19",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-21",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-22",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-20",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-23",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-22",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-24",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-23",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-25",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-24",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-26",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-27",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-05-25",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-05-28",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-27",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-05-29",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-05-28",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        }
+      ]
+    },
+    {
+      "name": "baseline case: custom parameters",
+      "params": {
+        "window_days": 14,
+        "min_baseline_nights": 5,
+        "normal_range_width_sd": 0.5
+      },
+      "nights": [
+        {
+          "date": "2026-03-01",
+          "rmssd_millis": 43.382
+        },
+        {
+          "date": "2026-03-02",
+          "rmssd_millis": 42.813
+        },
+        {
+          "date": "2026-03-03",
+          "rmssd_millis": 45.49
+        },
+        {
+          "date": "2026-03-04",
+          "rmssd_millis": 48.143
+        },
+        {
+          "date": "2026-03-05",
+          "rmssd_millis": 44.469
+        },
+        {
+          "date": "2026-03-06",
+          "rmssd_millis": 45.955
+        },
+        {
+          "date": "2026-03-07",
+          "rmssd_millis": 46.955
+        },
+        {
+          "date": "2026-03-08",
+          "rmssd_millis": 47.553
+        },
+        {
+          "date": "2026-03-09",
+          "rmssd_millis": 41.901
+        },
+        {
+          "date": "2026-03-10",
+          "rmssd_millis": 46.72
+        },
+        {
+          "date": "2026-03-11",
+          "rmssd_millis": 44.936
+        },
+        {
+          "date": "2026-03-12",
+          "rmssd_millis": 42.886
+        },
+        {
+          "date": "2026-03-13",
+          "rmssd_millis": 42.625
+        },
+        {
+          "date": "2026-03-14",
+          "rmssd_millis": 44.189
+        },
+        {
+          "date": "2026-03-15",
+          "rmssd_millis": 41.562
+        },
+        {
+          "date": "2026-03-16",
+          "rmssd_millis": 40.043
+        },
+        {
+          "date": "2026-03-17",
+          "rmssd_millis": 45.23
+        },
+        {
+          "date": "2026-03-18",
+          "rmssd_millis": 47.876
+        },
+        {
+          "date": "2026-03-19",
+          "rmssd_millis": 44.14
+        },
+        {
+          "date": "2026-03-20",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-21",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-22",
+          "rmssd_millis": 41.556
+        },
+        {
+          "date": "2026-03-23",
+          "rmssd_millis": 39.841
+        },
+        {
+          "date": "2026-03-24",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-03-25",
+          "rmssd_millis": 50.548
+        },
+        {
+          "date": "2026-03-26",
+          "rmssd_millis": 44.185
+        },
+        {
+          "date": "2026-03-27",
+          "rmssd_millis": 38.914
+        },
+        {
+          "date": "2026-03-28",
+          "rmssd_millis": 44.995
+        },
+        {
+          "date": "2026-03-29",
+          "rmssd_millis": 43.628
+        },
+        {
+          "date": "2026-03-30",
+          "rmssd_millis": 43.323
+        },
+        {
+          "date": "2026-03-31",
+          "rmssd_millis": 42.752
+        },
+        {
+          "date": "2026-04-01",
+          "rmssd_millis": 42.058
+        },
+        {
+          "date": "2026-04-02",
+          "rmssd_millis": 43.684
+        },
+        {
+          "date": "2026-04-03",
+          "rmssd_millis": 38.919
+        },
+        {
+          "date": "2026-04-04",
+          "rmssd_millis": 41.057
+        },
+        {
+          "date": "2026-04-05",
+          "rmssd_millis": 43.83
+        },
+        {
+          "date": "2026-04-06",
+          "rmssd_millis": 47.837
+        },
+        {
+          "date": "2026-04-07",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-08",
+          "rmssd_millis": 52.187
+        },
+        {
+          "date": "2026-04-09",
+          "rmssd_millis": 49.572
+        },
+        {
+          "date": "2026-04-10",
+          "rmssd_millis": 38.776
+        },
+        {
+          "date": "2026-04-11",
+          "rmssd_millis": 46.935
+        },
+        {
+          "date": "2026-04-12",
+          "rmssd_millis": 48.667
+        },
+        {
+          "date": "2026-04-13",
+          "rmssd_millis": 45.822
+        },
+        {
+          "date": "2026-04-14",
+          "rmssd_millis": 38.794
+        },
+        {
+          "date": "2026-04-15",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2026-04-16",
+          "rmssd_millis": 42.147
+        },
+        {
+          "date": "2026-04-17",
+          "rmssd_millis": 46.349
+        },
+        {
+          "date": "2026-04-18",
+          "rmssd_millis": 49.345
+        },
+        {
+          "date": "2026-04-19",
+          "rmssd_millis": 47.381
+        },
+        {
+          "date": "2026-04-20",
+          "rmssd_millis": 41.421
+        },
+        {
+          "date": "2026-04-21",
+          "rmssd_millis": 47.931
+        },
+        {
+          "date": "2026-04-22",
+          "rmssd_millis": 45.024
+        },
+        {
+          "date": "2026-04-23",
+          "rmssd_millis": 48.709
+        },
+        {
+          "date": "2026-04-24",
+          "rmssd_millis": 43.928
+        },
+        {
+          "date": "2026-04-25",
+          "rmssd_millis": 45.702
+        },
+        {
+          "date": "2026-04-26",
+          "rmssd_millis": 44.741
+        },
+        {
+          "date": "2026-04-27",
+          "rmssd_millis": 44.161
+        },
+        {
+          "date": "2026-04-28",
+          "rmssd_millis": 50.708
+        },
+        {
+          "date": "2026-04-29",
+          "rmssd_millis": 48.262
+        }
+      ],
+      "expected": [
+        {
+          "date": "2026-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-05",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-06",
+          "status": "ABOVE_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-07",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-06",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-08",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-07",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-09",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-08",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-10",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-09",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-11",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-10",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-12",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-11",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-13",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-12",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-14",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-13",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-15",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-14",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-16",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-15",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-17",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-16",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-18",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-17",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-19",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-18",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-20",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-21",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-22",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-19",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-23",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-22",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-24",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-25",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-23",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-03-26",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-25",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-27",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-26",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-03-28",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-27",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-03-29",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-28",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-30",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-29",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-03-31",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-03-30",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-01",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-03-31",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-02",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-01",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-03",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-02",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-04",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-03",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-05",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-04",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-06",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-05",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-07",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-08",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-06",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-09",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-08",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-10",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-09",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-11",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-10",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-12",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-11",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-13",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-12",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-14",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-13",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-15",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-16",
+          "status": "BELOW_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-14",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-17",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-16",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-18",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-17",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-19",
+          "status": "WITHIN_NORMAL",
+          "reason": "BASELINE_MOVED",
+          "compared_with_date": "2026-04-18",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-20",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-19",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2026-04-21",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_AND_BASELINE_MOVED",
+          "compared_with_date": "2026-04-20",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-22",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-21",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-23",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-22",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-24",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-23",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        },
+        {
+          "date": "2026-04-25",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-24",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-26",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-25",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-27",
+          "status": "WITHIN_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-26",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2026-04-28",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2026-04-27",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        },
+        {
+          "date": "2026-04-29",
+          "status": "ABOVE_NORMAL",
+          "reason": "UNCHANGED",
+          "compared_with_date": "2026-04-28",
+          "previous_status": "ABOVE_NORMAL",
+          "status_on_previous_baseline": null
+        }
+      ]
+    },
+    {
+      "name": "status explanation spec worked example",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2027-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2027-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2027-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2027-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2027-03-05",
+          "rmssd_millis": 35.0
+        },
+        {
+          "date": "2027-03-06",
+          "rmssd_millis": 38.0
+        },
+        {
+          "date": "2027-03-07",
+          "rmssd_millis": null
+        },
+        {
+          "date": "2027-03-08",
+          "rmssd_millis": 33.0
+        },
+        {
+          "date": "2027-03-09",
+          "rmssd_millis": 44.0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2027-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-05",
+          "status": "BELOW_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-06",
+          "status": "WITHIN_NORMAL",
+          "reason": "BASELINE_MOVED",
+          "compared_with_date": "2027-03-05",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2027-03-07",
+          "status": "NO_MEASUREMENT",
+          "reason": "NOT_MEASURED",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-08",
+          "status": "BELOW_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2027-03-06",
+          "previous_status": "WITHIN_NORMAL",
+          "status_on_previous_baseline": "BELOW_NORMAL"
+        },
+        {
+          "date": "2027-03-09",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_MOVED",
+          "compared_with_date": "2027-03-08",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        }
+      ]
+    },
+    {
+      "name": "below to above, within on the old range",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2027-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2027-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2027-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2027-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2027-03-05",
+          "rmssd_millis": 35.0
+        },
+        {
+          "date": "2027-03-06",
+          "rmssd_millis": 56.5
+        }
+      ],
+      "expected": [
+        {
+          "date": "2027-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-05",
+          "status": "BELOW_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-06",
+          "status": "ABOVE_NORMAL",
+          "reason": "VALUE_AND_BASELINE_MOVED",
+          "compared_with_date": "2027-03-05",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "WITHIN_NORMAL"
+        }
+      ]
+    },
+    {
+      "name": "below to within, above on the old range",
+      "params": {
+        "window_days": 28,
+        "min_baseline_nights": 4,
+        "normal_range_width_sd": 1.0
+      },
+      "nights": [
+        {
+          "date": "2027-03-01",
+          "rmssd_millis": 50.0
+        },
+        {
+          "date": "2027-03-02",
+          "rmssd_millis": 40.0
+        },
+        {
+          "date": "2027-03-03",
+          "rmssd_millis": 45.0
+        },
+        {
+          "date": "2027-03-04",
+          "rmssd_millis": 60.0
+        },
+        {
+          "date": "2027-03-05",
+          "rmssd_millis": 26.0
+        },
+        {
+          "date": "2027-03-06",
+          "rmssd_millis": 58.0
+        }
+      ],
+      "expected": [
+        {
+          "date": "2027-03-01",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-02",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-03",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-04",
+          "status": "BASELINE_LEARNING",
+          "reason": "STILL_LEARNING",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-05",
+          "status": "BELOW_NORMAL",
+          "reason": "FIRST_COMPARISON",
+          "compared_with_date": null,
+          "previous_status": null,
+          "status_on_previous_baseline": null
+        },
+        {
+          "date": "2027-03-06",
+          "status": "WITHIN_NORMAL",
+          "reason": "VALUE_AND_BASELINE_MOVED",
+          "compared_with_date": "2027-03-05",
+          "previous_status": "BELOW_NORMAL",
+          "status_on_previous_baseline": "ABOVE_NORMAL"
+        }
+      ]
+    }
+  ]
+}
