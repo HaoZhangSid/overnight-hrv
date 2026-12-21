@@ -28,6 +28,9 @@ about 30 % lower, as during an illness, are all flagged. With a range of ±1 sta
 roughly one ordinary night in six also falls below it; this is by design, and detecting
 **sustained** deviations is planned next.*
 
+To click through scenarios night by night, including why each status changed, open the
+[interactive demo](demo/index.html) in a browser (one file, no install, synthetic data).
+
 ## Usage
 
 ```java
